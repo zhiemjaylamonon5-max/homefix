@@ -1,0 +1,6 @@
+{
+  "name": "HomeFix – Home Repair and Maintenance Booking System",
+  "description": "Your home, our priority. A multi-role marketplace connecting homeowners with verified repair and maintenance technicians.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
