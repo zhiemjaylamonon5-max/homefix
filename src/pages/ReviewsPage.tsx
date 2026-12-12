@@ -3,13 +3,20 @@ import { Link } from 'react-router-dom';
 import { Star, Search } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { PublicReviewItem } from '../types/database';
-import { formatDate } from '../utils/format';
+import { formatDate, sanitizeSearchTerm } from '../utils/format';
 
 export function ReviewsPage() {
   const [reviews, setReviews] = useState<PublicReviewItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [keyword, setKeyword] = useState('');
+  const [debouncedKeyword, setDebouncedKeyword] = useState('');
   const [minStars, setMinStars] = useState('0');
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedKeyword(keyword), 250);
+    return () => clearTimeout(timer);
+  }, [keyword]);
 
   useEffect(() => {
     let mounted = true;
@@ -19,6 +26,7 @@ export function ReviewsPage() {
         return;
       }
       setLoading(true);
+      setError(null);
       let query = supabase
         .from('public_reviews_view')
         .select('*')
@@ -27,16 +35,20 @@ export function ReviewsPage() {
       if (Number(minStars) > 0) {
         query = query.gte('rating', Number(minStars));
       }
-      if (keyword.trim()) {
-        const term = keyword.trim();
+      const term = sanitizeSearchTerm(debouncedKeyword);
+      if (term) {
         query = query.or(
           `technician_name.ilike.%${term}%,customer_name.ilike.%${term}%,comment.ilike.%${term}%`
         );
       }
 
-      const { data } = await query;
+      const { data, error: fetchError } = await query;
       if (mounted) {
-        setReviews((data as PublicReviewItem[]) ?? []);
+        if (fetchError) {
+          setError(fetchError.message);
+        } else {
+          setReviews((data as PublicReviewItem[]) ?? []);
+        }
         setLoading(false);
       }
     }
@@ -45,7 +57,7 @@ export function ReviewsPage() {
     return () => {
       mounted = false;
     };
-  }, [keyword, minStars]);
+  }, [debouncedKeyword, minStars]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -80,6 +92,12 @@ export function ReviewsPage() {
           </select>
         </div>
       </div>
+
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-[#DC2626]">
+          Failed to load reviews: {error}
+        </div>
+      )}
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

@@ -5,25 +5,25 @@
 -- Run Order: 5 of 5 (after views.sql)
 -- ============================================================================
 
--- Ensure Supabase API roles (anon & authenticated) can access public schema objects
+-- Ensure Supabase API roles (anon & authenticated) can access only intended objects
 -- Note: Row Level Security (RLS) still strictly restricts every row!
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon;
-REVOKE SELECT ON public.admin_dashboard_summary FROM anon;
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon;
+GRANT SELECT ON public.service_categories, public.services, public.technician_services, public.reviews, public.technician_directory_view, public.public_reviews_view TO anon;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
-GRANT EXECUTE ON FUNCTION public.current_user_role(), public.is_admin(), public.is_technician() TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.current_user_role(), public.is_admin(), public.is_technician(), public.is_active_user() TO anon, authenticated;
 
 -- ============================================================================
 -- 1. PROFILES POLICIES
 -- ============================================================================
 DROP POLICY IF EXISTS "Profiles: read own, technician public, shared booking, or admin" ON public.profiles;
-CREATE POLICY "Profiles: read own, technician public, shared booking, or admin"
+DROP POLICY IF EXISTS "Profiles: read own, shared booking, or admin" ON public.profiles;
+CREATE POLICY "Profiles: read own, shared booking, or admin"
   ON public.profiles FOR SELECT
   USING (
     auth.uid() = id
     OR public.is_admin()
-    OR role = 'technician'
     OR EXISTS (
       SELECT 1 FROM public.bookings b
       WHERE (b.customer_id = auth.uid() AND b.technician_id = profiles.id)
@@ -39,8 +39,8 @@ CREATE POLICY "Profiles: insert own profile"
 DROP POLICY IF EXISTS "Profiles: update own or admin" ON public.profiles;
 CREATE POLICY "Profiles: update own or admin"
   ON public.profiles FOR UPDATE
-  USING (auth.uid() = id OR public.is_admin())
-  WITH CHECK (auth.uid() = id OR public.is_admin());
+  USING ((auth.uid() = id AND public.is_active_user()) OR public.is_admin())
+  WITH CHECK ((auth.uid() = id AND public.is_active_user()) OR public.is_admin());
 
 DROP POLICY IF EXISTS "Profiles: admin delete" ON public.profiles;
 CREATE POLICY "Profiles: admin delete"
@@ -67,8 +67,8 @@ CREATE POLICY "Technicians: technician or admin insert"
 DROP POLICY IF EXISTS "Technicians: own update or admin" ON public.technicians;
 CREATE POLICY "Technicians: own update or admin"
   ON public.technicians FOR UPDATE
-  USING (auth.uid() = id OR public.is_admin())
-  WITH CHECK (auth.uid() = id OR public.is_admin());
+  USING ((auth.uid() = id AND public.is_active_user()) OR public.is_admin())
+  WITH CHECK ((auth.uid() = id AND public.is_active_user()) OR public.is_admin());
 
 DROP POLICY IF EXISTS "Technicians: admin delete" ON public.technicians;
 CREATE POLICY "Technicians: admin delete"
@@ -139,13 +139,13 @@ CREATE POLICY "Technician services: technician or admin insert"
 DROP POLICY IF EXISTS "Technician services: technician or admin update" ON public.technician_services;
 CREATE POLICY "Technician services: technician or admin update"
   ON public.technician_services FOR UPDATE
-  USING (auth.uid() = technician_id OR public.is_admin())
-  WITH CHECK (auth.uid() = technician_id OR public.is_admin());
+  USING ((auth.uid() = technician_id AND public.is_active_user()) OR public.is_admin())
+  WITH CHECK ((auth.uid() = technician_id AND public.is_active_user()) OR public.is_admin());
 
 DROP POLICY IF EXISTS "Technician services: technician or admin delete" ON public.technician_services;
 CREATE POLICY "Technician services: technician or admin delete"
   ON public.technician_services FOR DELETE
-  USING (auth.uid() = technician_id OR public.is_admin());
+  USING ((auth.uid() = technician_id AND public.is_active_user()) OR public.is_admin());
 
 -- ============================================================================
 -- 6. BOOKINGS POLICIES
@@ -163,7 +163,7 @@ DROP POLICY IF EXISTS "Bookings: customer create pending booking" ON public.book
 CREATE POLICY "Bookings: customer create pending booking"
   ON public.bookings FOR INSERT
   WITH CHECK (
-    (auth.uid() = customer_id AND status = 'pending')
+    (auth.uid() = customer_id AND public.is_active_user() AND status = 'pending')
     OR public.is_admin()
   );
 
@@ -171,21 +171,20 @@ DROP POLICY IF EXISTS "Bookings: customer cancel, technician progress, or admin"
 CREATE POLICY "Bookings: customer cancel, technician progress, or admin"
   ON public.bookings FOR UPDATE
   USING (
-    auth.uid() = customer_id
-    OR auth.uid() = technician_id
+    (public.is_active_user() AND (auth.uid() = customer_id OR auth.uid() = technician_id))
     OR public.is_admin()
   )
   WITH CHECK (
     public.is_admin()
-    OR (auth.uid() = technician_id AND status IN ('accepted', 'rejected', 'in_progress', 'completed'))
-    OR (auth.uid() = customer_id AND status IN ('pending', 'cancelled'))
+    OR (auth.uid() = technician_id AND public.is_active_user() AND status IN ('accepted', 'rejected', 'in_progress', 'completed'))
+    OR (auth.uid() = customer_id AND public.is_active_user() AND status IN ('pending', 'cancelled'))
   );
 
 DROP POLICY IF EXISTS "Bookings: customer delete pending or admin" ON public.bookings;
 CREATE POLICY "Bookings: customer delete pending or admin"
   ON public.bookings FOR DELETE
   USING (
-    (auth.uid() = customer_id AND status IN ('pending', 'cancelled'))
+    (auth.uid() = customer_id AND public.is_active_user() AND status IN ('pending', 'cancelled'))
     OR public.is_admin()
   );
 
@@ -272,10 +271,13 @@ CREATE POLICY "Payments: customer create for own booking or admin"
   ON public.payments FOR INSERT
   WITH CHECK (
     public.is_admin()
-    OR EXISTS (
-      SELECT 1 FROM public.bookings b
-      WHERE b.id = booking_id
-        AND b.customer_id = auth.uid()
+    OR (
+      public.is_active_user()
+      AND EXISTS (
+        SELECT 1 FROM public.bookings b
+        WHERE b.id = booking_id
+          AND b.customer_id = auth.uid()
+      )
     )
   );
 
@@ -284,18 +286,24 @@ CREATE POLICY "Payments: customer pay own booking or admin"
   ON public.payments FOR UPDATE
   USING (
     public.is_admin()
-    OR EXISTS (
-      SELECT 1 FROM public.bookings b
-      WHERE b.id = booking_id
-        AND b.customer_id = auth.uid()
+    OR (
+      public.is_active_user()
+      AND EXISTS (
+        SELECT 1 FROM public.bookings b
+        WHERE b.id = booking_id
+          AND b.customer_id = auth.uid()
+      )
     )
   )
   WITH CHECK (
     public.is_admin()
-    OR EXISTS (
-      SELECT 1 FROM public.bookings b
-      WHERE b.id = booking_id
-        AND b.customer_id = auth.uid()
+    OR (
+      public.is_active_user()
+      AND EXISTS (
+        SELECT 1 FROM public.bookings b
+        WHERE b.id = booking_id
+          AND b.customer_id = auth.uid()
+      )
     )
   );
 
@@ -316,7 +324,8 @@ DROP POLICY IF EXISTS "Reviews: customer insert for own completed booking" ON pu
 CREATE POLICY "Reviews: customer insert for own completed booking"
   ON public.reviews FOR INSERT
   WITH CHECK (
-    EXISTS (
+    public.is_active_user()
+    AND EXISTS (
       SELECT 1 FROM public.bookings b
       WHERE b.id = booking_id
         AND b.customer_id = auth.uid()

@@ -57,3 +57,7 @@ export function getCategoryIcon(iconName: string | null | undefined): LucideIcon
   if (!iconName) return Wrench;
   return iconMap[iconName] ?? Wrench;
 }
+
+export function sanitizeSearchTerm(raw: string): string {
+  return raw.replace(/[,()\\]/g, ' ').replace(/\s+/g, ' ').trim();
+}

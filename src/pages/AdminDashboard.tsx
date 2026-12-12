@@ -82,6 +82,19 @@ export function AdminDashboard() {
       supabase.from('public_reviews_view').select('*').order('created_at', { ascending: false }),
     ]);
 
+    const firstErr =
+      sumRes.error ||
+      catRes.error ||
+      svcRes.error ||
+      profRes.error ||
+      techRes.error ||
+      bookRes.error ||
+      payRes.error ||
+      revRes.error;
+    if (firstErr) {
+      showToast(`Error loading admin data: ${firstErr.message}`, 'error');
+    }
+
     if (sumRes.data) setSummary(sumRes.data as AdminDashboardSummary);
     if (catRes.data) setCategories(catRes.data as ServiceCategory[]);
     if (svcRes.data) setServices(svcRes.data as Service[]);
@@ -91,7 +104,7 @@ export function AdminDashboard() {
     if (payRes.data) setPayments(payRes.data as PaymentWithBooking[]);
     if (revRes.data) setReviews(revRes.data as PublicReviewItem[]);
     setLoading(false);
-  }, []);
+  }, [showToast]);
 
   useEffect(() => {
     loadAll();

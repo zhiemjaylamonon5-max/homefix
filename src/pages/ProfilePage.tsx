@@ -83,16 +83,28 @@ export function ProfilePage() {
     }
 
     if (effectiveRole === 'technician') {
-      const { error: techErr } = await supabase.from('technicians').upsert(
-        {
+      let techErr: { message: string } | null = null;
+      if (technician) {
+        const { error } = await supabase
+          .from('technicians')
+          .update({
+            bio: bio.trim(),
+            years_experience: Math.max(0, Number(yearsExperience) || 0),
+            service_area: serviceArea.trim() || 'General / Nationwide',
+            is_available: isAvailable,
+          })
+          .eq('id', user.id);
+        techErr = error;
+      } else {
+        const { error } = await supabase.from('technicians').insert({
           id: user.id,
           bio: bio.trim(),
           years_experience: Math.max(0, Number(yearsExperience) || 0),
           service_area: serviceArea.trim() || 'General / Nationwide',
           is_available: isAvailable,
-        },
-        { onConflict: 'id' }
-      );
+        });
+        techErr = error;
+      }
 
       if (techErr) {
         setSaving(false);

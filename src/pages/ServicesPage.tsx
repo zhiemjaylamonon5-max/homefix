@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Search, Clock, ArrowRight } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Service, ServiceCategory } from '../types/database';
-import { formatCurrency, getCategoryIcon } from '../utils/format';
+import { formatCurrency, getCategoryIcon, sanitizeSearchTerm } from '../utils/format';
 
 export function ServicesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -13,8 +13,14 @@ export function ServicesPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [keyword, setKeyword] = useState(searchParams.get('q') ?? '');
+  const [debouncedKeyword, setDebouncedKeyword] = useState(keyword);
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') ?? 'all');
   const [sortBy, setSortBy] = useState<'name' | 'price_asc' | 'price_desc'>('name');
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedKeyword(keyword), 250);
+    return () => clearTimeout(timer);
+  }, [keyword]);
 
   useEffect(() => {
     async function loadCategories() {
@@ -44,10 +50,9 @@ export function ServicesPage() {
         query = query.eq('category_id', selectedCategory);
       }
 
-      if (keyword.trim()) {
-        query = query.or(
-          `name.ilike.%${keyword.trim()}%,description.ilike.%${keyword.trim()}%`
-        );
+      const cleanTerm = sanitizeSearchTerm(debouncedKeyword);
+      if (cleanTerm) {
+        query = query.or(`name.ilike.%${cleanTerm}%,description.ilike.%${cleanTerm}%`);
       }
 
       if (sortBy === 'price_asc') {
@@ -72,7 +77,7 @@ export function ServicesPage() {
     return () => {
       mounted = false;
     };
-  }, [keyword, selectedCategory, sortBy]);
+  }, [debouncedKeyword, selectedCategory, sortBy]);
 
   const handleCategoryChange = (catId: string) => {
     setSelectedCategory(catId);

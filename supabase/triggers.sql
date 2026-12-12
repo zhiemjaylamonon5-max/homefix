@@ -55,10 +55,10 @@ CREATE TRIGGER trg_reviews_updated_at
   FOR EACH ROW
   EXECUTE FUNCTION public.set_updated_at();
 
--- 3. Prevent unauthorized role/active status escalation on profiles
+-- 3. Prevent unauthorized role/active status escalation on profiles (INSERT and UPDATE)
 DROP TRIGGER IF EXISTS trg_prevent_profile_role_change ON public.profiles;
 CREATE TRIGGER trg_prevent_profile_role_change
-  BEFORE UPDATE ON public.profiles
+  BEFORE INSERT OR UPDATE ON public.profiles
   FOR EACH ROW
   EXECUTE FUNCTION public.prevent_profile_role_change();
 
@@ -69,21 +69,42 @@ CREATE TRIGGER trg_ensure_technician_role
   FOR EACH ROW
   EXECUTE FUNCTION public.ensure_technician_role();
 
--- 5. Ensure booking_services only includes services offered by the chosen technician
+-- 5. Prevent non-admin technicians from modifying their own verification_status
+DROP TRIGGER IF EXISTS trg_protect_technician_verification ON public.technicians;
+CREATE TRIGGER trg_protect_technician_verification
+  BEFORE UPDATE ON public.technicians
+  FOR EACH ROW
+  EXECUTE FUNCTION public.protect_technician_verification();
+
+-- 6. Ensure booking_services only includes services offered by the chosen technician
 DROP TRIGGER IF EXISTS trg_validate_booking_service_offer ON public.booking_services;
 CREATE TRIGGER trg_validate_booking_service_offer
   BEFORE INSERT OR UPDATE ON public.booking_services
   FOR EACH ROW
   EXECUTE FUNCTION public.validate_booking_service_offer();
 
--- 6. Ensure reviews can only be added for completed bookings
+-- 7. Enforce valid booking status transitions and immutable participants
+DROP TRIGGER IF EXISTS trg_validate_booking_update ON public.bookings;
+CREATE TRIGGER trg_validate_booking_update
+  BEFORE UPDATE ON public.bookings
+  FOR EACH ROW
+  EXECUTE FUNCTION public.validate_booking_update();
+
+-- 8. Ensure reviews can only be added for completed bookings
 DROP TRIGGER IF EXISTS trg_validate_review_eligibility ON public.reviews;
 CREATE TRIGGER trg_validate_review_eligibility
   BEFORE INSERT ON public.reviews
   FOR EACH ROW
   EXECUTE FUNCTION public.validate_review_eligibility();
 
--- 7. Auto-populate paid_at timestamp when payment_status = 'paid'
+-- 9. Enforce payment amount equals itemized booking total & protect payment status
+DROP TRIGGER IF EXISTS trg_validate_payment_mutation ON public.payments;
+CREATE TRIGGER trg_validate_payment_mutation
+  BEFORE INSERT OR UPDATE ON public.payments
+  FOR EACH ROW
+  EXECUTE FUNCTION public.validate_payment_mutation();
+
+-- 10. Auto-populate paid_at timestamp when payment_status = 'paid'
 DROP TRIGGER IF EXISTS trg_sync_payment_paid_at ON public.payments;
 CREATE TRIGGER trg_sync_payment_paid_at
   BEFORE INSERT OR UPDATE ON public.payments

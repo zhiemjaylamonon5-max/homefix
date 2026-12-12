@@ -9,7 +9,7 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, signOut } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -25,6 +25,24 @@ export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) 
 
   if (!user) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  }
+
+  if (profile && !profile.is_active) {
+    return (
+      <div className="max-w-lg mx-auto px-4 py-16 text-center space-y-4">
+        <h1 className="font-display text-2xl font-bold text-[#DC2626]">Account Deactivated</h1>
+        <p className="text-sm text-gray-600">
+          Your HomeFix account is currently disabled. Please contact an administrator for assistance.
+        </p>
+        <button
+          type="button"
+          onClick={() => signOut()}
+          className="px-5 py-2.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-lg cursor-pointer"
+        >
+          Sign Out
+        </button>
+      </div>
+    );
   }
 
   if (allowedRoles && profile && !allowedRoles.includes(profile.role)) {

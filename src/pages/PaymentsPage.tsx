@@ -13,12 +13,14 @@ export function PaymentsPage() {
   const [bookingsMap, setBookingsMap] = useState<Record<string, BookingSummaryItem>>({});
   const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
     async function loadPayments() {
       if (!user?.id) return;
       setLoading(true);
+      setError(null);
 
       const [payRes, bookRes] = await Promise.all([
         supabase.from('payments').select('*').order('created_at', { ascending: false }),
@@ -26,8 +28,14 @@ export function PaymentsPage() {
       ]);
 
       if (!mounted) return;
-      if (payRes.data) setPayments(payRes.data as Payment[]);
-      if (bookRes.data) {
+      if (payRes.error) {
+        setError(payRes.error.message);
+      } else if (payRes.data) {
+        setPayments(payRes.data as Payment[]);
+      }
+      if (bookRes.error && !payRes.error) {
+        setError(bookRes.error.message);
+      } else if (bookRes.data) {
         const map: Record<string, BookingSummaryItem> = {};
         for (const row of bookRes.data as BookingSummaryItem[]) {
           map[row.id] = row;
@@ -91,6 +99,12 @@ export function PaymentsPage() {
           </p>
         </div>
       </div>
+
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-[#DC2626]">
+          Failed to load payments: {error}
+        </div>
+      )}
 
       <div className="rounded-xl border border-gray-200 bg-white p-6">
         {loading ? (

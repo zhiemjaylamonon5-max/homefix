@@ -107,22 +107,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const meta = authUser.user_metadata ?? {};
         const { data: insertedTech } = await supabase
           .from('technicians')
-          .upsert(
-            {
-              id: authUser.id,
-              bio:
-                typeof meta.bio === 'string' && meta.bio.trim()
-                  ? meta.bio.trim()
-                  : 'Experienced HomeFix repair specialist.',
-              service_area:
-                typeof meta.service_area === 'string' && meta.service_area.trim()
-                  ? meta.service_area.trim()
-                  : 'General / Nationwide',
-              is_available: true,
-              verification_status: 'verified',
-            },
-            { onConflict: 'id' }
-          )
+          .insert({
+            id: authUser.id,
+            bio:
+              typeof meta.bio === 'string' && meta.bio.trim()
+                ? meta.bio.trim()
+                : 'Experienced HomeFix repair specialist.',
+            service_area:
+              typeof meta.service_area === 'string' && meta.service_area.trim()
+                ? meta.service_area.trim()
+                : 'General / Nationwide',
+            is_available: true,
+          })
           .select()
           .maybeSingle();
         setTechnician((insertedTech as Technician | null) ?? null);

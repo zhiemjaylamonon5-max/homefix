@@ -76,12 +76,17 @@ export function TechnicianDashboard() {
         .order('created_at', { ascending: false }),
     ]);
 
+    const firstErr =
+      bookingRes.error || offeredRes.error || catalogRes.error || reviewRes.error;
+    if (firstErr) {
+      showToast(`Error loading dashboard data: ${firstErr.message}`, 'error');
+    }
     if (bookingRes.data) setBookings(bookingRes.data as BookingSummaryItem[]);
     if (offeredRes.data) setOfferedServices(offeredRes.data as TechnicianService[]);
     if (catalogRes.data) setCatalogServices(catalogRes.data as Service[]);
     if (reviewRes.data) setReviews(reviewRes.data as PublicReviewItem[]);
     setLoading(false);
-  }, [user?.id]);
+  }, [user?.id, showToast]);
 
   useEffect(() => {
     loadData();

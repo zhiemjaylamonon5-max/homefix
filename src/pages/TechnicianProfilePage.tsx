@@ -31,17 +31,22 @@ export function TechnicianProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const toLocalDateTimeInput = (d: Date) =>
+    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const minScheduleValue = toLocalDateTimeInput(new Date());
+
   // Booking form state
   const [selectedServices, setSelectedServices] = useState<Record<string, number>>({});
   const [serviceAddress, setServiceAddress] = useState('');
   const [scheduledAt, setScheduledAt] = useState(() => {
     const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
-    const pad = (n: number) => String(n).padStart(2, '0');
     return `${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}T10:00`;
   });
   const [problemDescription, setProblemDescription] = useState('');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
 
   useEffect(() => {
     if (profile?.address && !serviceAddress) {
@@ -137,8 +142,13 @@ export function TechnicianProfilePage() {
       showToast('Please describe the repair issue (at least 5 characters).', 'error');
       return;
     }
-    if (!scheduledAt) {
-      showToast('Please choose an appointment date and time.', 'error');
+    const parsedDate = new Date(scheduledAt);
+    if (!scheduledAt || Number.isNaN(parsedDate.getTime())) {
+      showToast('Please choose a valid appointment date and time.', 'error');
+      return;
+    }
+    if (parsedDate.getTime() < Date.now() - 5 * 60 * 1000) {
+      showToast('Please choose a future appointment date and time.', 'error');
       return;
     }
 
@@ -236,9 +246,14 @@ export function TechnicianProfilePage() {
           <div className="rounded-xl border border-gray-200 bg-white p-6">
             <div className="flex flex-col sm:flex-row items-start gap-5">
               <img
-                src={tech.avatar_url || '/src/assets/images/tech_avatar_male_1796746404620.jpg'}
+                src={
+                  avatarError || !tech.avatar_url
+                    ? '/src/assets/images/tech_avatar_male_1796746404620.jpg'
+                    : tech.avatar_url
+                }
                 alt={tech.full_name}
                 referrerPolicy="no-referrer"
+                onError={() => setAvatarError(true)}
                 className="h-24 w-24 rounded-xl object-cover border border-gray-200 shrink-0"
               />
               <div className="flex-1">
@@ -455,6 +470,7 @@ export function TechnicianProfilePage() {
                 <input
                   type="datetime-local"
                   required
+                  min={minScheduleValue}
                   value={scheduledAt}
                   onChange={(e) => setScheduledAt(e.target.value)}
                   className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]"

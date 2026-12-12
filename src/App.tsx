@@ -5,6 +5,7 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { SetupNotice } from './components/SetupNotice';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
 import { TechnicianDirectoryPage } from './pages/TechnicianDirectoryPage';
@@ -22,7 +23,8 @@ import { ProfilePage } from './pages/ProfilePage';
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
       <AuthProvider>
         <ToastProvider>
           <div className="min-h-screen flex flex-col bg-white text-[#1F2937]">
@@ -101,6 +103,7 @@ export default function App() {
           </div>
         </ToastProvider>
       </AuthProvider>
-    </BrowserRouter>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }

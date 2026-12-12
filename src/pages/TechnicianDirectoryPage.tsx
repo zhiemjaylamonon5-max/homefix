@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Search, Star, MapPin, CheckCircle2, Clock } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { Service, TechnicianDirectoryItem } from '../types/database';
-import { formatCurrency } from '../utils/format';
+import { formatCurrency, sanitizeSearchTerm } from '../utils/format';
 
 export function TechnicianDirectoryPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -13,9 +13,15 @@ export function TechnicianDirectoryPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [keyword, setKeyword] = useState(searchParams.get('q') ?? '');
+  const [debouncedKeyword, setDebouncedKeyword] = useState(keyword);
   const [selectedServiceId, setSelectedServiceId] = useState(searchParams.get('service') ?? 'all');
   const [availabilityFilter, setAvailabilityFilter] = useState<'all' | 'available'>('all');
   const [minRating, setMinRating] = useState<string>('0');
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedKeyword(keyword), 250);
+    return () => clearTimeout(timer);
+  }, [keyword]);
 
   useEffect(() => {
     async function loadServices() {
@@ -79,8 +85,8 @@ export function TechnicianDirectoryPage() {
       if (Number(minRating) > 0) {
         query = query.gte('average_rating', Number(minRating));
       }
-      if (keyword.trim()) {
-        const term = keyword.trim();
+      const term = sanitizeSearchTerm(debouncedKeyword);
+      if (term) {
         query = query.or(
           `full_name.ilike.%${term}%,service_area.ilike.%${term}%,bio.ilike.%${term}%`
         );
@@ -103,7 +109,7 @@ export function TechnicianDirectoryPage() {
     return () => {
       mounted = false;
     };
-  }, [keyword, selectedServiceId, availabilityFilter, minRating]);
+  }, [debouncedKeyword, selectedServiceId, availabilityFilter, minRating]);
 
   const handleServiceFilterChange = (serviceId: string) => {
     setSelectedServiceId(serviceId);

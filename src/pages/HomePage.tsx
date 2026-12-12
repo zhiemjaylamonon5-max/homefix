@@ -16,6 +16,7 @@ export function HomePage() {
   const [technicians, setTechnicians] = useState<TechnicianDirectoryItem[]>([]);
   const [reviews, setReviews] = useState<PublicReviewItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [heroImgError, setHeroImgError] = useState(false);
 
   useEffect(() => {
@@ -43,6 +44,8 @@ export function HomePage() {
       ]);
 
       if (!mounted) return;
+      const firstErr = catRes.error || techRes.error || revRes.error;
+      if (firstErr) setLoadError(firstErr.message);
       if (catRes.data) setCategories(catRes.data as ServiceCategory[]);
       if (techRes.data) setTechnicians(techRes.data as TechnicianDirectoryItem[]);
       if (revRes.data) setReviews(revRes.data as PublicReviewItem[]);
@@ -153,6 +156,11 @@ export function HomePage() {
       {/* 2. Popular Home Repair Services */}
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {loadError && (
+            <div className="mb-8 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-[#DC2626]">
+              Could not load live catalog data: {loadError}
+            </div>
+          )}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2937]">
