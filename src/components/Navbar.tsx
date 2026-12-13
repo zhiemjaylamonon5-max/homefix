@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { PWAInstallButton } from './PWAInstallButton';
+import { getInitials } from '../utils/avatar';
 
 export function Navbar() {
   const { user, profile, signOut } = useAuth();
@@ -11,6 +12,11 @@ export function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
+
+  useEffect(() => {
+    setAvatarError(false);
+  }, [profile?.avatar_url]);
 
   const handleSignOut = async () => {
     await signOut();
@@ -98,9 +104,22 @@ export function Navbar() {
               <>
                 <Link
                   to="/profile"
-                  className="hidden lg:inline text-sm font-medium text-[#374151] hover:text-[#15803D] transition-colors whitespace-nowrap shrink-0 max-w-[140px] truncate"
+                  className="hidden lg:inline-flex items-center gap-2 text-sm font-medium text-[#374151] hover:text-[#15803D] transition-colors whitespace-nowrap shrink-0 max-w-[180px]"
                 >
-                  {profile?.full_name || 'Account'}
+                  <span className="h-7 w-7 rounded-full bg-[#F0FDF4] border border-emerald-200 overflow-hidden flex items-center justify-center shrink-0 text-[11px] font-bold text-[#15803D]">
+                    {profile?.avatar_url && !avatarError ? (
+                      <img
+                        src={profile.avatar_url}
+                        alt={profile.full_name}
+                        referrerPolicy="no-referrer"
+                        onError={() => setAvatarError(true)}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      getInitials(profile?.full_name)
+                    )}
+                  </span>
+                  <span className="truncate">{profile?.full_name || 'Account'}</span>
                 </Link>
                 <button
                   type="button"
