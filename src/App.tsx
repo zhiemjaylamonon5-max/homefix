@@ -1,5 +1,6 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -13,6 +14,8 @@ import { TechnicianDirectoryPage } from './pages/TechnicianDirectoryPage';
 import { TechnicianProfilePage } from './pages/TechnicianProfilePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { DashboardRedirect } from './pages/DashboardRedirect';
 import { CustomerDashboard } from './pages/CustomerDashboard';
 import { TechnicianDashboard } from './pages/TechnicianDashboard';
@@ -22,12 +25,27 @@ import { PaymentsPage } from './pages/PaymentsPage';
 import { ReviewsPage } from './pages/ReviewsPage';
 import { ProfilePage } from './pages/ProfilePage';
 
+function PasswordRecoveryWatcher() {
+  const { isPasswordRecovery } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isPasswordRecovery && location.pathname !== '/reset-password') {
+      navigate('/reset-password', { replace: true });
+    }
+  }, [isPasswordRecovery, location.pathname, navigate]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
       <AuthProvider>
         <ToastProvider>
+          <PasswordRecoveryWatcher />
           <div className="min-h-screen flex flex-col bg-white text-[#1F2937]">
             <SetupNotice />
             <Navbar />
@@ -40,6 +58,8 @@ export default function App() {
                 <Route path="/reviews" element={<ReviewsPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
 
                 <Route
                   path="/dashboard"

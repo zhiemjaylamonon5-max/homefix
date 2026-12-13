@@ -21,8 +21,11 @@ interface AuthContextValue {
   technician: Technician | null;
   profileError: string | null;
   loading: boolean;
+  isPasswordRecovery: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signUp: (payload: SignUpPayload) => Promise<{ error: string | null; needsConfirmation: boolean }>;
+  requestPasswordReset: (email: string) => Promise<{ error: string | null }>;
+  updatePassword: (newPassword: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   role: UserRole | null;
@@ -37,6 +40,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [technician, setTechnician] = useState<Technician | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState<boolean>(() =>
+    typeof window !== 'undefined' && window.location.hash.includes('type=recovery')
+  );
 
   const loadUserRecords = useCallback(async (authUser: User) => {
     if (!isSupabaseConfigured) return;
@@ -155,8 +161,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (mounted) setLoading(false);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, nextSession) => {
+    const { data: listener } = supabase.auth.onAuthStateChange(async (event, nextSession) => {
       if (!mounted) return;
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsPasswordRecovery(true);
+      } else if (event === 'SIGNED_OUT') {
+        setIsPasswordRecovery(false);
+      }
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
       if (nextSession?.user) {
@@ -210,6 +221,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   };
 
+  const requestPasswordReset = async (email: string) => {
+    if (!isSupabaseConfigured) {
+      return { error: 'Supabase connection keys are not configured yet.' };
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    if (error) {
+      if (error.message.toLowerCase().includes('rate limit')) {
+        return {
+          error: 'Email rate limit reached. Please wait a while before requesting another reset email.',
+        };
+      }
+      return { error: error.message };
+    }
+    return { error: null };
+  };
+
+  const updatePassword = async (newPassword: string) => {
+    if (!isSupabaseConfigured) {
+      return { error: 'Supabase connection keys are not configured yet.' };
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) {
+      return { error: error.message };
+    }
+    setIsPasswordRecovery(false);
+    return { error: null };
+  };
+
   const signOut = async () => {
     if (isSupabaseConfigured) {
       await supabase.auth.signOut();
@@ -218,6 +259,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setProfile(null);
     setTechnician(null);
+    setIsPasswordRecovery(false);
   };
 
   return (
@@ -229,8 +271,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         technician,
         profileError,
         loading,
+        isPasswordRecovery,
         signIn,
         signUp,
+        requestPasswordReset,
+        updatePassword,
         signOut,
         refreshProfile,
         role: profile?.role ?? null,
