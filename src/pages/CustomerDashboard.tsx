@@ -1,14 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Calendar,
-  CreditCard,
-  Search,
-  Star,
-  User,
-  Wrench,
-  ArrowRight,
-} from 'lucide-react';
+import { Calendar, Search, Star, Wrench, ArrowRight } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -16,6 +8,7 @@ import type { BookingSummaryItem, Service } from '../types/database';
 import { formatCurrency, formatDateTime } from '../utils/format';
 import { StatusBadge } from '../components/StatusBadge';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { WorkspaceShell } from '../components/WorkspaceShell';
 
 export function CustomerDashboard() {
   const { user, profile } = useAuth();
@@ -100,90 +93,68 @@ export function CustomerDashboard() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-[#1F2937]">
-            Customer Dashboard
-          </h1>
-          <p className="mt-1 text-sm text-gray-600">
-            Welcome back, <span className="font-semibold text-[#1F2937]">{profile?.full_name}</span>.
-            Manage your repair appointments, payments, and reviews.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            to="/payments"
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#1F2937] bg-[#F3F4F6] hover:bg-gray-200 rounded-lg transition-colors whitespace-nowrap"
-          >
-            <CreditCard className="h-4 w-4 text-[#15803D]" />
-            Payments
-          </Link>
-          <Link
-            to="/profile"
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#1F2937] bg-[#F3F4F6] hover:bg-gray-200 rounded-lg transition-colors whitespace-nowrap"
-          >
-            <User className="h-4 w-4 text-[#15803D]" />
-            My Profile
-          </Link>
-          <Link
-            to="/technicians"
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#15803D] hover:bg-[#166534] rounded-lg transition-colors whitespace-nowrap"
-          >
-            <Calendar className="h-4 w-4" />
-            New Booking
-          </Link>
-        </div>
-      </div>
-
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <WorkspaceShell
+      roleLabel="Customer Workspace"
+      title="Customer Dashboard"
+      subtitle={`Welcome back, ${profile?.full_name || 'Customer'}. Manage your repair appointments, payments, and reviews.`}
+      actions={
+        <Link
+          to="/technicians"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl transition-colors whitespace-nowrap"
+        >
+          <Calendar className="h-4 w-4" />
+          New Booking
+        </Link>
+      }
+    >
+      {/* Unified KPI Metric Strip */}
+      <div className="rounded-2xl border border-slate-200 bg-white grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 overflow-hidden">
         {[
-          { label: 'Total Bookings', value: totalBookings, tone: 'text-[#1F2937]' },
-          { label: 'Pending Bookings', value: pendingCount, tone: 'text-[#F59E0B]' },
-          { label: 'Accepted / Active', value: acceptedCount, tone: 'text-[#15803D]' },
-          { label: 'Completed Bookings', value: completedCount, tone: 'text-[#166534]' },
+          { label: 'Total Bookings', value: totalBookings, tone: 'text-[#111827]' },
+          { label: 'Pending', value: pendingCount, tone: 'text-[#B45309]' },
+          { label: 'Active / Accepted', value: acceptedCount, tone: 'text-[#15803D]' },
+          { label: 'Completed', value: completedCount, tone: 'text-[#166534]' },
         ].map((stat) => (
-          <div key={stat.label} className="rounded-xl border border-gray-200 bg-white p-5">
-            <span className="text-xs font-medium text-gray-500">{stat.label}</span>
+          <div key={stat.label} className="p-5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              {stat.label}
+            </span>
             <p className={`mt-2 font-display text-3xl font-bold tabular-nums ${stat.tone}`}>
-              {stat.value}
+              {loading ? '—' : stat.value}
             </p>
           </div>
         ))}
       </div>
 
-      {/* Recent & Booking History */}
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      {/* Bookings Ledger */}
+      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+        <div className="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-xl font-semibold text-[#1F2937]">
-              My Bookings & History
+            <h2 className="font-display text-lg font-bold text-[#111827]">
+              My Bookings &amp; History
             </h2>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-xs text-[#4B5563] mt-0.5">
               Track progress, view itemized totals, pay invoices, or submit reviews.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
             <div className="relative">
-              <Search className="h-4 w-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder="Search technician or issue..."
                 aria-label="Search bookings"
-                className="pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]"
+                className="w-full sm:w-56 pl-9 pr-3 py-2 bg-[#F8FAFC] border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter bookings by status"
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#15803D]"
+              className="px-3 py-2 bg-[#F8FAFC] border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
             >
               <option value="all">All Statuses</option>
               <option value="pending">Pending</option>
@@ -197,20 +168,20 @@ export function CustomerDashboard() {
         </div>
 
         {loading ? (
-          <div className="space-y-3">
+          <div className="p-6 space-y-3">
             {[...Array(3)].map((_, idx) => (
-              <div key={idx} className="h-16 bg-[#F3F4F6] rounded-lg animate-pulse" />
+              <div key={idx} className="h-14 bg-[#F8FAFC] rounded-xl animate-pulse" />
             ))}
           </div>
         ) : filteredBookings.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-gray-300 p-8 text-center">
-            <p className="text-sm font-medium text-[#1F2937]">No bookings match your view</p>
-            <p className="mt-1 text-xs text-gray-500">
+          <div className="p-10 text-center">
+            <p className="text-sm font-semibold text-[#111827]">No bookings match your view</p>
+            <p className="mt-1 text-xs text-[#4B5563]">
               Ready to book a repair? Choose a technician to schedule your first appointment.
             </p>
             <Link
               to="/technicians"
-              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#15803D] rounded-lg"
+              className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#15803D] rounded-lg"
             >
               Find a Technician
             </Link>
@@ -219,49 +190,49 @@ export function CustomerDashboard() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-gray-200 text-xs font-semibold text-gray-500">
-                  <th className="py-3 pr-4">Technician</th>
+                <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th className="py-3 pl-6 pr-4">Technician</th>
                   <th className="py-3 pr-4">Schedule</th>
                   <th className="py-3 pr-4">Issue</th>
                   <th className="py-3 pr-4">Status</th>
                   <th className="py-3 pr-4">Payment</th>
                   <th className="py-3 pr-4 text-right">Total</th>
-                  <th className="py-3 text-right">Actions</th>
+                  <th className="py-3 pl-2 pr-6 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 text-sm">
+              <tbody className="divide-y divide-slate-100 text-sm">
                 {filteredBookings.map((booking) => (
-                  <tr key={booking.id} className="hover:bg-[#F3F4F6]/60">
-                    <td className="py-3.5 pr-4 font-medium text-[#1F2937] whitespace-nowrap">
+                  <tr key={booking.id} className="hover:bg-[#F8FAFC]/80 transition-colors">
+                    <td className="py-3 pl-6 pr-4 font-semibold text-[#111827] whitespace-nowrap">
                       {booking.technician_name}
                     </td>
-                    <td className="py-3.5 pr-4 text-xs text-gray-600 tabular-nums whitespace-nowrap">
+                    <td className="py-3 pr-4 text-xs text-[#4B5563] tabular-nums whitespace-nowrap">
                       {formatDateTime(booking.scheduled_at)}
                     </td>
-                    <td className="py-3.5 pr-4 text-gray-600 max-w-xs truncate">
+                    <td className="py-3 pr-4 text-xs text-[#4B5563] max-w-[220px] truncate">
                       {booking.problem_description}
                     </td>
-                    <td className="py-3.5 pr-4">
+                    <td className="py-3 pr-4">
                       <StatusBadge status={booking.status} />
                     </td>
-                    <td className="py-3.5 pr-4">
+                    <td className="py-3 pr-4">
                       <StatusBadge status={booking.payment_status || 'pending'} />
                     </td>
-                    <td className="py-3.5 pr-4 text-right font-semibold text-[#1F2937] tabular-nums whitespace-nowrap">
+                    <td className="py-3 pr-4 text-right font-mono text-xs font-semibold text-[#111827] tabular-nums whitespace-nowrap">
                       {formatCurrency(booking.total_amount)}
                     </td>
-                    <td className="py-3.5 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-2">
+                    <td className="py-3 pl-2 pr-6 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5">
                         <Link
                           to={`/bookings/${booking.id}`}
-                          className="px-3 py-1.5 text-xs font-medium text-[#15803D] bg-[#F0FDF4] hover:bg-green-100 rounded-md transition-colors"
+                          className="px-2.5 py-1 text-xs font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-emerald-100 rounded-md transition-colors"
                         >
                           Details
                         </Link>
                         {booking.status === 'completed' && !booking.has_review && (
                           <Link
                             to={`/bookings/${booking.id}`}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-[#B45309] bg-amber-50 hover:bg-amber-100 rounded-md transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#B45309] bg-amber-50 hover:bg-amber-100 rounded-md transition-colors"
                           >
                             <Star className="h-3 w-3" />
                             Review
@@ -271,7 +242,7 @@ export function CustomerDashboard() {
                           <button
                             type="button"
                             onClick={() => setCancelTarget(booking)}
-                            className="px-3 py-1.5 text-xs font-medium text-[#DC2626] bg-red-50 hover:bg-red-100 rounded-md transition-colors cursor-pointer"
+                            className="px-2.5 py-1 text-xs font-semibold text-[#DC2626] bg-red-50 hover:bg-red-100 rounded-md transition-colors cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -286,37 +257,37 @@ export function CustomerDashboard() {
         )}
       </div>
 
-      {/* Available Services Quick View */}
-      <div className="rounded-xl border border-gray-200 bg-white p-6">
+      {/* Quick Browse Services */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-6">
         <div className="flex items-center justify-between gap-4 mb-5">
           <div className="flex items-center gap-2">
-            <Wrench className="h-5 w-5 text-[#15803D]" />
-            <h2 className="font-display text-xl font-semibold text-[#1F2937]">
-              Available Services
+            <Wrench className="h-4.5 w-4.5 text-[#15803D]" />
+            <h2 className="font-display text-lg font-bold text-[#111827]">
+              Quick Service Lookup
             </h2>
           </div>
           <Link
             to="/services"
-            className="inline-flex items-center gap-1 text-sm font-medium text-[#15803D] hover:text-[#166534]"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#15803D] hover:text-[#166534]"
           >
             Browse all
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {services.map((svc) => (
             <Link
               key={svc.id}
               to={`/technicians?service=${svc.id}`}
-              className="rounded-lg border border-gray-200 p-4 hover:border-[#15803D] transition-colors flex items-center justify-between gap-3"
+              className="rounded-xl border border-slate-200 px-4 py-3 hover:border-[#15803D] hover:bg-[#F0FDF4]/40 transition-colors flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
-                <p className="text-xs text-[#166534] font-medium">
+                <p className="text-[11px] font-semibold text-[#166534]">
                   {svc.service_categories?.name}
                 </p>
-                <p className="text-sm font-semibold text-[#1F2937] truncate">{svc.name}</p>
+                <p className="text-sm font-semibold text-[#111827] truncate">{svc.name}</p>
               </div>
-              <span className="text-sm font-bold text-[#1F2937] tabular-nums shrink-0">
+              <span className="font-mono text-xs font-bold text-[#111827] tabular-nums shrink-0">
                 {formatCurrency(svc.base_price)}
               </span>
             </Link>
@@ -333,6 +304,6 @@ export function CustomerDashboard() {
         onConfirm={handleCancelBooking}
         onCancel={() => setCancelTarget(null)}
       />
-    </div>
+    </WorkspaceShell>
   );
 }

@@ -8,6 +8,8 @@ import {
   CheckCircle2,
   Clock,
   Search,
+  ClipboardList,
+  Wrench,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
@@ -21,6 +23,7 @@ import type {
 import { formatCurrency, formatDate, formatDateTime } from '../utils/format';
 import { StatusBadge } from '../components/StatusBadge';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { WorkspaceShell } from '../components/WorkspaceShell';
 
 export function TechnicianDashboard() {
   const { user, profile, technician, refreshProfile } = useAuth();
@@ -231,111 +234,98 @@ export function TechnicianDashboard() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-bold text-[#1F2937]">
-            Technician Dashboard
-          </h1>
-          <p className="mt-1 text-sm text-gray-600">
-            Welcome, <span className="font-semibold text-[#1F2937]">{profile?.full_name}</span> ·{' '}
-            {technician?.service_area || 'General'}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={toggleAvailability}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
-              technician?.is_available
-                ? 'bg-[#F0FDF4] text-[#15803D] border-green-300 hover:bg-green-100'
-                : 'bg-[#F3F4F6] text-gray-700 border-gray-300 hover:bg-gray-200'
-            }`}
-          >
-            {technician?.is_available ? (
-              <>
-                <CheckCircle2 className="h-4 w-4" />
-                Status: Available
-              </>
-            ) : (
-              <>
-                <Clock className="h-4 w-4" />
-                Status: Paused
-              </>
-            )}
-          </button>
-          <Link
-            to="/profile"
-            className="px-4 py-2 text-sm font-medium text-[#1F2937] bg-[#F3F4F6] hover:bg-gray-200 rounded-lg whitespace-nowrap"
-          >
-            Edit Technician Profile
-          </Link>
-        </div>
-      </div>
-
-      {/* KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <WorkspaceShell
+      roleLabel="Technician Workspace"
+      title="Technician Dashboard"
+      subtitle={`Welcome, ${profile?.full_name || 'Technician'} · ${technician?.service_area || 'General'}`}
+      actions={
+        <button
+          type="button"
+          onClick={toggleAvailability}
+          className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl border transition-colors cursor-pointer whitespace-nowrap ${
+            technician?.is_available
+              ? 'bg-[#F0FDF4] text-[#15803D] border-emerald-300 hover:bg-emerald-100'
+              : 'bg-[#F3F4F6] text-[#374151] border-slate-300 hover:bg-slate-200'
+          }`}
+        >
+          {technician?.is_available ? (
+            <>
+              <CheckCircle2 className="h-4 w-4" />
+              Status: Available
+            </>
+          ) : (
+            <>
+              <Clock className="h-4 w-4" />
+              Status: Paused
+            </>
+          )}
+        </button>
+      }
+      sectionItems={[
+        {
+          key: 'bookings',
+          label: `Bookings (${bookings.length})`,
+          icon: ClipboardList,
+          active: activeTab === 'bookings',
+          onClick: () => setActiveTab('bookings'),
+        },
+        {
+          key: 'services',
+          label: `Offered Services (${offeredServices.length})`,
+          icon: Wrench,
+          active: activeTab === 'services',
+          onClick: () => setActiveTab('services'),
+        },
+        {
+          key: 'reviews',
+          label: `Reviews (${reviews.length})`,
+          icon: Star,
+          active: activeTab === 'reviews',
+          onClick: () => setActiveTab('reviews'),
+        },
+      ]}
+    >
+      {/* Unified KPI Strip */}
+      <div className="rounded-2xl border border-slate-200 bg-white grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 overflow-hidden">
         {[
-          { label: 'Total Booking Requests', value: totalRequests, tone: 'text-[#1F2937]' },
-          { label: 'Pending Requests', value: pendingRequests, tone: 'text-[#F59E0B]' },
-          { label: 'Accepted / In Progress', value: acceptedBookings, tone: 'text-[#15803D]' },
+          { label: 'Total Requests', value: totalRequests, tone: 'text-[#111827]' },
+          { label: 'Pending', value: pendingRequests, tone: 'text-[#B45309]' },
+          { label: 'Active Jobs', value: acceptedBookings, tone: 'text-[#15803D]' },
           { label: 'Completed Jobs', value: completedJobs, tone: 'text-[#166534]' },
         ].map((stat) => (
-          <div key={stat.label} className="rounded-xl border border-gray-200 bg-white p-5">
-            <span className="text-xs font-medium text-gray-500">{stat.label}</span>
+          <div key={stat.label} className="p-5">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              {stat.label}
+            </span>
             <p className={`mt-2 font-display text-3xl font-bold tabular-nums ${stat.tone}`}>
-              {stat.value}
+              {loading ? '—' : stat.value}
             </p>
           </div>
         ))}
       </div>
 
-      {/* Workspace Tabs */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-gray-200 pb-3">
-        {[
-          { key: 'bookings', label: `Booking Requests (${bookings.length})` },
-          { key: 'services', label: `My Offered Services (${offeredServices.length})` },
-          { key: 'reviews', label: `Customer Reviews (${reviews.length})` },
-        ].map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setActiveTab(tab.key as 'bookings' | 'services' | 'reviews')}
-            className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === tab.key
-                ? 'bg-[#15803D] text-white'
-                : 'bg-[#F3F4F6] text-[#1F2937] hover:bg-gray-200'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
       {/* Tab 1: Bookings */}
       {activeTab === 'bookings' && (
-        <div className="rounded-xl border border-gray-200 bg-white p-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-            <h2 className="font-display text-xl font-semibold text-[#1F2937]">
-              Incoming & Active Jobs
+        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+          <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <h2 className="font-display text-lg font-bold text-[#111827]">
+              Incoming &amp; Active Jobs
             </h2>
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-col sm:flex-row gap-2.5">
               <div className="relative">
-                <Search className="h-4 w-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={keyword}
                   onChange={(e) => setKeyword(e.target.value)}
                   placeholder="Search customer or address..."
-                  className="pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]"
+                  className="pl-9 pr-3 py-2 bg-[#F8FAFC] border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
                 />
               </div>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#15803D]"
+                className="px-3 py-2 bg-[#F8FAFC] border border-slate-200 rounded-lg text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
               >
                 <option value="all">All Statuses</option>
                 <option value="pending">Pending</option>
@@ -349,48 +339,50 @@ export function TechnicianDashboard() {
           </div>
 
           {loading ? (
-            <div className="h-40 bg-[#F3F4F6] rounded-lg animate-pulse" />
+            <div className="p-6">
+              <div className="h-40 bg-[#F8FAFC] rounded-xl animate-pulse" />
+            </div>
           ) : filteredBookings.length === 0 ? (
-            <p className="text-sm text-gray-600 py-8 text-center">
+            <p className="text-sm text-[#4B5563] py-10 text-center">
               No booking requests match your filter.
             </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-gray-200 text-xs font-semibold text-gray-500">
-                    <th className="py-3 pr-4">Customer</th>
+                  <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th className="py-3 pl-6 pr-4">Customer</th>
                     <th className="py-3 pr-4">Schedule</th>
-                    <th className="py-3 pr-4">Address & Issue</th>
+                    <th className="py-3 pr-4">Address &amp; Issue</th>
                     <th className="py-3 pr-4">Status</th>
                     <th className="py-3 pr-4 text-right">Amount</th>
-                    <th className="py-3 text-right">Actions</th>
+                    <th className="py-3 pl-2 pr-6 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100 text-sm">
+                <tbody className="divide-y divide-slate-100 text-sm">
                   {filteredBookings.map((b) => (
-                    <tr key={b.id} className="hover:bg-[#F3F4F6]/60">
-                      <td className="py-3.5 pr-4 font-medium text-[#1F2937] whitespace-nowrap">
+                    <tr key={b.id} className="hover:bg-[#F8FAFC]/80 transition-colors">
+                      <td className="py-3 pl-6 pr-4 font-semibold text-[#111827] whitespace-nowrap">
                         {b.customer_name}
                       </td>
-                      <td className="py-3.5 pr-4 text-xs text-gray-600 tabular-nums whitespace-nowrap">
+                      <td className="py-3 pr-4 text-xs text-[#4B5563] tabular-nums whitespace-nowrap">
                         {formatDateTime(b.scheduled_at)}
                       </td>
-                      <td className="py-3.5 pr-4 text-xs text-gray-600 max-w-xs">
-                        <p className="font-medium text-[#1F2937] truncate">{b.service_address}</p>
+                      <td className="py-3 pr-4 text-xs text-[#4B5563] max-w-[240px]">
+                        <p className="font-semibold text-[#111827] truncate">{b.service_address}</p>
                         <p className="truncate">{b.problem_description}</p>
                       </td>
-                      <td className="py-3.5 pr-4">
+                      <td className="py-3 pr-4">
                         <StatusBadge status={b.status} />
                       </td>
-                      <td className="py-3.5 pr-4 text-right font-semibold text-[#1F2937] tabular-nums whitespace-nowrap">
+                      <td className="py-3 pr-4 text-right font-mono text-xs font-semibold text-[#111827] tabular-nums whitespace-nowrap">
                         {formatCurrency(b.total_amount)}
                       </td>
-                      <td className="py-3.5 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center gap-2">
+                      <td className="py-3 pl-2 pr-6 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
                           <Link
                             to={`/bookings/${b.id}`}
-                            className="px-2.5 py-1.5 text-xs font-medium text-[#1F2937] bg-[#F3F4F6] hover:bg-gray-200 rounded-md"
+                            className="px-2.5 py-1 text-xs font-semibold text-[#374151] bg-slate-100 hover:bg-slate-200 rounded-md"
                           >
                             View
                           </Link>
@@ -401,7 +393,7 @@ export function TechnicianDashboard() {
                                 onClick={() =>
                                   setStatusConfirmTarget({ booking: b, nextStatus: 'accepted' })
                                 }
-                                className="px-2.5 py-1.5 text-xs font-medium text-white bg-[#15803D] hover:bg-[#166534] rounded-md cursor-pointer"
+                                className="px-2.5 py-1 text-xs font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-md cursor-pointer"
                               >
                                 Accept
                               </button>
@@ -410,7 +402,7 @@ export function TechnicianDashboard() {
                                 onClick={() =>
                                   setStatusConfirmTarget({ booking: b, nextStatus: 'rejected' })
                                 }
-                                className="px-2.5 py-1.5 text-xs font-medium text-[#DC2626] bg-red-50 hover:bg-red-100 rounded-md cursor-pointer"
+                                className="px-2.5 py-1 text-xs font-semibold text-[#DC2626] bg-red-50 hover:bg-red-100 rounded-md cursor-pointer"
                               >
                                 Reject
                               </button>
@@ -422,7 +414,7 @@ export function TechnicianDashboard() {
                               onClick={() =>
                                 setStatusConfirmTarget({ booking: b, nextStatus: 'in_progress' })
                               }
-                              className="px-2.5 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md cursor-pointer"
+                              className="px-2.5 py-1 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-md cursor-pointer"
                             >
                               Start Job
                             </button>
@@ -433,9 +425,9 @@ export function TechnicianDashboard() {
                               onClick={() =>
                                 setStatusConfirmTarget({ booking: b, nextStatus: 'completed' })
                               }
-                              className="px-2.5 py-1.5 text-xs font-medium text-white bg-[#166534] hover:bg-[#15803D] rounded-md cursor-pointer"
+                              className="px-2.5 py-1 text-xs font-semibold text-white bg-[#166534] hover:bg-[#15803D] rounded-md cursor-pointer"
                             >
-                              Mark Completed
+                              Complete
                             </button>
                           )}
                         </div>
@@ -451,19 +443,19 @@ export function TechnicianDashboard() {
 
       {/* Tab 2: Offered Services CRUD */}
       {activeTab === 'services' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-5 rounded-xl border border-gray-200 bg-white p-6 h-fit">
-            <h2 className="font-display text-lg font-semibold text-[#1F2937] flex items-center gap-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6">
+            <h2 className="font-display text-lg font-bold text-[#111827] flex items-center gap-2">
               <Plus className="h-5 w-5 text-[#15803D]" />
               {editingServiceId ? 'Update Custom Service Price' : 'Add Offered Service'}
             </h2>
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-[#4B5563]">
               Only services you add here can be booked by customers on your profile.
             </p>
 
             <form onSubmit={handleSaveOfferedService} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#1F2937] mb-1">
+                <label className="block text-xs font-semibold text-[#374151] mb-1">
                   Catalog Service *
                 </label>
                 <select
@@ -476,19 +468,20 @@ export function TechnicianDashboard() {
                     if (found && !customPrice) setCustomPrice(String(found.base_price));
                   }}
                   required
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm bg-white disabled:bg-[#F3F4F6]"
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white disabled:bg-[#F3F4F6]"
                 >
                   <option value="">Select a service...</option>
                   {(editingServiceId ? catalogServices : unaddedCatalogServices).map((svc) => (
                     <option key={svc.id} value={svc.id}>
-                      {svc.service_categories?.name} — {svc.name} (Base: {formatCurrency(svc.base_price)})
+                      {svc.service_categories?.name} — {svc.name} (Base:{' '}
+                      {formatCurrency(svc.base_price)})
                     </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-[#1F2937] mb-1">
+                <label className="block text-xs font-semibold text-[#374151] mb-1">
                   Your Custom Price (USD) *
                 </label>
                 <input
@@ -499,15 +492,15 @@ export function TechnicianDashboard() {
                   value={customPrice}
                   onChange={(e) => setCustomPrice(e.target.value)}
                   placeholder="65.00"
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm tabular-nums"
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm tabular-nums"
                 />
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 <button
                   type="submit"
                   disabled={savingService}
-                  className="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                  className="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {savingService
                     ? 'Saving...'
@@ -523,7 +516,7 @@ export function TechnicianDashboard() {
                       setSelectedServiceId('');
                       setCustomPrice('');
                     }}
-                    className="px-4 py-2.5 text-sm font-medium text-[#1F2937] bg-[#F3F4F6] rounded-lg cursor-pointer"
+                    className="px-4 py-2.5 text-sm font-medium text-[#374151] bg-[#F3F4F6] rounded-xl cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -532,29 +525,34 @@ export function TechnicianDashboard() {
             </form>
           </div>
 
-          <div className="lg:col-span-7 rounded-xl border border-gray-200 bg-white p-6">
-            <h2 className="font-display text-lg font-semibold text-[#1F2937] mb-4">
-              Your Listed Services
-            </h2>
+          <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white overflow-hidden">
+            <div className="px-6 py-5 border-b border-slate-100">
+              <h2 className="font-display text-lg font-bold text-[#111827]">
+                Your Listed Services
+              </h2>
+            </div>
             {offeredServices.length === 0 ? (
-              <p className="text-sm text-gray-600 py-6">
+              <p className="p-6 text-sm text-[#4B5563]">
                 You haven&apos;t added any offered services yet. Add one using the form to start
                 receiving bookings.
               </p>
             ) : (
-              <div className="divide-y divide-gray-100">
+              <div className="divide-y divide-slate-100">
                 {offeredServices.map((item) => (
                   <div
                     key={item.service_id}
-                    className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
                     <div>
-                      <p className="text-xs font-medium text-[#166534]">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#166534]">
                         {item.services?.service_categories?.name}
                       </p>
-                      <p className="font-semibold text-sm text-[#1F2937]">{item.services?.name}</p>
-                      <p className="text-xs text-gray-500 tabular-nums mt-0.5">
-                        Custom Rate: <span className="font-semibold text-[#1F2937]">{formatCurrency(item.custom_price)}</span>
+                      <p className="font-semibold text-sm text-[#111827]">{item.services?.name}</p>
+                      <p className="text-xs text-[#4B5563] tabular-nums mt-0.5">
+                        Custom Rate:{' '}
+                        <span className="font-mono font-semibold text-[#111827]">
+                          {formatCurrency(item.custom_price)}
+                        </span>
                         {' · '}
                         {item.is_available ? 'Active' : 'Hidden'}
                       </p>
@@ -563,7 +561,7 @@ export function TechnicianDashboard() {
                       <button
                         type="button"
                         onClick={() => handleToggleOfferedAvailability(item)}
-                        className="px-3 py-1.5 text-xs font-medium bg-[#F3F4F6] hover:bg-gray-200 text-[#1F2937] rounded-md cursor-pointer"
+                        className="px-3 py-1.5 text-xs font-semibold bg-[#F3F4F6] hover:bg-slate-200 text-[#374151] rounded-lg cursor-pointer"
                       >
                         {item.is_available ? 'Pause' : 'Enable'}
                       </button>
@@ -574,7 +572,7 @@ export function TechnicianDashboard() {
                           setSelectedServiceId(item.service_id);
                           setCustomPrice(String(item.custom_price));
                         }}
-                        className="p-1.5 text-[#15803D] bg-[#F0FDF4] hover:bg-green-100 rounded-md cursor-pointer"
+                        className="p-1.5 text-[#15803D] bg-[#F0FDF4] hover:bg-emerald-100 rounded-lg cursor-pointer"
                         aria-label="Edit price"
                       >
                         <Edit3 className="h-4 w-4" />
@@ -582,7 +580,7 @@ export function TechnicianDashboard() {
                       <button
                         type="button"
                         onClick={() => setDeleteServiceTarget(item)}
-                        className="p-1.5 text-[#DC2626] bg-red-50 hover:bg-red-100 rounded-md cursor-pointer"
+                        className="p-1.5 text-[#DC2626] bg-red-50 hover:bg-red-100 rounded-lg cursor-pointer"
                         aria-label="Remove service"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -598,33 +596,35 @@ export function TechnicianDashboard() {
 
       {/* Tab 3: Customer Reviews */}
       {activeTab === 'reviews' && (
-        <div className="rounded-xl border border-gray-200 bg-white p-6">
-          <h2 className="font-display text-xl font-semibold text-[#1F2937] mb-4">
-            Customer Reviews
-          </h2>
+        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+          <div className="px-6 py-5 border-b border-slate-100">
+            <h2 className="font-display text-lg font-bold text-[#111827]">Customer Reviews</h2>
+          </div>
           {reviews.length === 0 ? (
-            <p className="text-sm text-gray-600 py-6">
+            <p className="p-6 text-sm text-[#4B5563]">
               No reviews received yet. Completed jobs allow customers to rate your service.
             </p>
           ) : (
-            <div className="divide-y divide-gray-100">
+            <div className="divide-y divide-slate-100">
               {reviews.map((rev) => (
-                <div key={rev.id} className="py-4">
+                <div key={rev.id} className="px-6 py-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-sm text-[#1F2937]">{rev.customer_name}</span>
-                    <span className="text-xs text-gray-500">{formatDate(rev.created_at)}</span>
+                    <span className="font-semibold text-sm text-[#111827]">
+                      {rev.customer_name}
+                    </span>
+                    <span className="text-xs text-slate-500">{formatDate(rev.created_at)}</span>
                   </div>
                   <div className="flex items-center gap-1 mt-1">
                     {[...Array(5)].map((_, idx) => (
                       <Star
                         key={idx}
                         className={`h-4 w-4 ${
-                          idx < rev.rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-gray-300'
+                          idx < rev.rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-slate-200'
                         }`}
                       />
                     ))}
                   </div>
-                  <p className="mt-2 text-sm text-gray-600">{rev.comment}</p>
+                  <p className="mt-2 text-sm text-[#4B5563] leading-relaxed">{rev.comment}</p>
                 </div>
               ))}
             </div>
@@ -652,6 +652,6 @@ export function TechnicianDashboard() {
         onConfirm={handleUpdateBookingStatus}
         onCancel={() => setStatusConfirmTarget(null)}
       />
-    </div>
+    </WorkspaceShell>
   );
 }

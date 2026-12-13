@@ -2,25 +2,46 @@ import { Link } from 'react-router-dom';
 
 export function Footer() {
   return (
-    <footer className="bg-[#F3F4F6] border-t border-gray-200 mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="md:col-span-2">
-            <Link to="/" className="font-display text-xl font-bold text-[#15803D]">
-              HomeFix
+    <footer className="bg-[#F8FAFC] border-t border-slate-200 mt-auto">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+          <div className="md:col-span-5">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 font-display text-xl font-extrabold tracking-tight text-[#111827]"
+            >
+              <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect width="28" height="28" rx="7" fill="#15803D" />
+                <path
+                  d="M7.5 13.75L14 8.25L20.5 13.75V19.75C20.5 20.3023 20.0523 20.75 19.5 20.75H8.5C7.94772 20.75 7.5 20.3023 7.5 19.75V13.75Z"
+                  stroke="white"
+                  strokeWidth="1.75"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M11.75 20.75V15.5H16.25V20.75"
+                  stroke="#DCFCE7"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>
+                Home<span className="text-[#15803D]">Fix</span>
+              </span>
             </Link>
-            <p className="mt-2 text-sm font-medium text-[#166534]">Your home, our priority.</p>
-            <p className="mt-3 text-sm text-gray-600 max-w-md leading-relaxed">
+            <p className="mt-2.5 text-sm font-semibold text-[#166534]">Your home, our priority.</p>
+            <p className="mt-3 text-sm text-[#4B5563] max-w-sm leading-relaxed">
               Connecting homeowners with trusted repair and maintenance professionals for plumbing,
               electrical, carpentry, air conditioning, painting, and home cleaning.
             </p>
           </div>
 
-          <div>
-            <h3 className="font-display text-sm font-semibold text-[#1F2937] mb-3">
+          <div className="md:col-span-3 md:col-start-7">
+            <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[#111827] mb-4">
               Marketplace
             </h3>
-            <ul className="space-y-2 text-sm text-gray-600">
+            <ul className="space-y-2.5 text-sm text-[#4B5563]">
               <li>
                 <Link to="/services" className="hover:text-[#15803D] transition-colors">
                   Browse Services
@@ -39,11 +60,11 @@ export function Footer() {
             </ul>
           </div>
 
-          <div>
-            <h3 className="font-display text-sm font-semibold text-[#1F2937] mb-3">
-              Account
+          <div className="md:col-span-3">
+            <h3 className="font-display text-xs font-bold uppercase tracking-wider text-[#111827] mb-4">
+              Account &amp; Workspace
             </h3>
-            <ul className="space-y-2 text-sm text-gray-600">
+            <ul className="space-y-2.5 text-sm text-[#4B5563]">
               <li>
                 <Link to="/login" className="hover:text-[#15803D] transition-colors">
                   Sign In
@@ -68,7 +89,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+        <div className="mt-12 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <p>&copy; {new Date().getFullYear()} HomeFix. All rights reserved.</p>
           <p>Home Repair and Maintenance Booking System</p>
         </div>

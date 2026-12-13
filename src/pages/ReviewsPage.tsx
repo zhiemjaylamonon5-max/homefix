@@ -59,99 +59,137 @@ export function ReviewsPage() {
     };
   }, [debouncedKeyword, minStars]);
 
+  const avgRating =
+    reviews.length > 0
+      ? (reviews.reduce((sum, r) => sum + Number(r.rating), 0) / reviews.length).toFixed(1)
+      : '—';
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      <div className="max-w-2xl">
-        <h1 className="font-display text-3xl font-bold text-[#1F2937]">Customer Reviews</h1>
-        <p className="mt-2 text-sm sm:text-base text-gray-600">
-          Verified reviews written by homeowners after completed appointments.
-        </p>
-      </div>
+    <div className="bg-[#F8FAFC] min-h-[calc(100vh-4rem)]">
+      <div className="bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#15803D] mb-1.5">
+                Verified Homeowner Feedback
+              </p>
+              <h1 className="font-display text-3xl font-bold text-[#111827] tracking-tight">
+                Customer Reviews
+              </h1>
+              <p className="mt-2 text-sm sm:text-base text-[#4B5563]">
+                Verified reviews written by homeowners after completed appointments.
+              </p>
+            </div>
 
-      <div className="bg-[#F3F4F6] border border-gray-200 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-12 gap-3">
-        <div className="sm:col-span-8 relative">
-          <Search className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            placeholder="Search technician name or review comment..."
-            className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-300 rounded-lg text-sm"
-          />
-        </div>
-        <div className="sm:col-span-4">
-          <select
-            value={minStars}
-            onChange={(e) => setMinStars(e.target.value)}
-            className="w-full px-3.5 py-2.5 bg-white border border-gray-300 rounded-lg text-sm"
-          >
-            <option value="0">All Star Ratings</option>
-            <option value="5">5 Stars Only</option>
-            <option value="4">4+ Stars</option>
-            <option value="3">3+ Stars</option>
-          </select>
-        </div>
-      </div>
-
-      {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-[#DC2626]">
-          Failed to load reviews: {error}
-        </div>
-      )}
-
-      {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[...Array(3)].map((_, idx) => (
-            <div key={idx} className="h-44 rounded-xl bg-[#F3F4F6] animate-pulse" />
-          ))}
-        </div>
-      ) : reviews.length === 0 ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-10 text-center">
-          <p className="text-base font-semibold text-[#1F2937]">No reviews yet</p>
-          <p className="mt-1 text-sm text-gray-600">
-            Completed bookings allow customers to rate and review their technician.
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {reviews.map((rev) => (
-            <div key={rev.id} className="rounded-xl border border-gray-200 bg-white p-6 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center gap-1 mb-3">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`h-4 w-4 ${
-                        i < rev.rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-gray-300'
-                      }`}
-                    />
-                  ))}
-                  <span className="ml-2 text-xs font-semibold text-[#1F2937] tabular-nums">
-                    {rev.rating}.0
+            {!loading && reviews.length > 0 && (
+              <div className="flex items-center gap-4 px-5 py-3 rounded-xl bg-[#F0FDF4] border border-emerald-200/80 shrink-0 tabular-nums">
+                <Star className="h-5 w-5 fill-[#F59E0B] text-[#F59E0B]" />
+                <div>
+                  <span className="font-display text-xl font-bold text-[#111827]">{avgRating}</span>
+                  <span className="text-xs text-[#4B5563] ml-1.5">
+                    average across {reviews.length} reviews
                   </span>
                 </div>
-                <p className="text-sm text-[#1F2937] leading-relaxed">
-                  &ldquo;{rev.comment || 'Great service.'}&rdquo;
-                </p>
               </div>
-              <div className="mt-5 pt-4 border-t border-gray-100 text-xs text-gray-500">
-                <p className="font-semibold text-[#1F2937]">{rev.customer_name}</p>
-                <p className="mt-0.5">
-                  Technician:{' '}
-                  <Link
-                    to={`/technicians/${rev.technician_id}`}
-                    className="text-[#15803D] font-medium hover:underline"
-                  >
-                    {rev.technician_name}
-                  </Link>
-                  {' · '}
-                  {formatDate(rev.created_at)}
-                </p>
-              </div>
+            )}
+          </div>
+
+          <div className="mt-7 grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div className="sm:col-span-8 relative">
+              <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                placeholder="Search technician name or review comment..."
+                aria-label="Search reviews"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
+              />
             </div>
-          ))}
+            <div className="sm:col-span-4">
+              <select
+                value={minStars}
+                onChange={(e) => setMinStars(e.target.value)}
+                aria-label="Filter by minimum star rating"
+                className="w-full px-3.5 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
+              >
+                <option value="0">All Star Ratings</option>
+                <option value="5">5 Stars Only</option>
+                <option value="4">4+ Stars</option>
+                <option value="3">3+ Stars</option>
+              </select>
+            </div>
+          </div>
         </div>
-      )}
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        {error && (
+          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-[#DC2626]">
+            Failed to load reviews: {error}
+          </div>
+        )}
+
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[...Array(3)].map((_, idx) => (
+              <div
+                key={idx}
+                className="h-44 rounded-2xl border border-slate-200 bg-white animate-pulse"
+              />
+            ))}
+          </div>
+        ) : reviews.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
+            <p className="text-base font-semibold text-[#111827]">No reviews yet</p>
+            <p className="mt-1 text-sm text-[#4B5563]">
+              Completed bookings allow customers to rate and review their technician.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {reviews.map((rev) => (
+              <div
+                key={rev.id}
+                className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center gap-1 mb-3.5">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`h-4 w-4 ${
+                          i < rev.rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-slate-200'
+                        }`}
+                      />
+                    ))}
+                    <span className="ml-2 text-xs font-semibold text-[#111827] tabular-nums">
+                      {rev.rating}.0
+                    </span>
+                  </div>
+                  <p className="text-sm text-[#111827] leading-relaxed">
+                    &ldquo;{rev.comment || 'Great service.'}&rdquo;
+                  </p>
+                </div>
+                <div className="mt-5 pt-4 border-t border-slate-100 text-xs text-[#4B5563]">
+                  <p className="font-semibold text-[#111827]">{rev.customer_name}</p>
+                  <p className="mt-0.5">
+                    Technician:{' '}
+                    <Link
+                      to={`/technicians/${rev.technician_id}`}
+                      className="text-[#15803D] font-semibold hover:underline"
+                    >
+                      {rev.technician_name}
+                    </Link>
+                    {' · '}
+                    {formatDate(rev.created_at)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -67,207 +67,240 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12 bg-[#F3F4F6]">
-      <div className="w-full max-w-lg bg-white rounded-xl border border-gray-200 p-8">
-        <div className="text-center mb-6">
-          <div className="h-11 w-11 rounded-lg bg-[#F0FDF4] text-[#15803D] flex items-center justify-center mx-auto mb-3">
-            <UserPlus className="h-5 w-5" />
+    <div className="min-h-[84vh] flex items-center justify-center px-4 py-12 bg-[#F8FAFC]">
+      <div className="w-full max-w-5xl rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12">
+        {/* Brand Side Panel */}
+        <div className="lg:col-span-4 bg-[#0F291E] text-white p-8 lg:p-10 flex flex-col justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-300">
+              Join HomeFix
+            </p>
+            <h2 className="mt-3 font-display text-2xl font-bold leading-snug">
+              Built for homeowners and skilled trades.
+            </h2>
+            <p className="mt-3 text-sm text-emerald-100/80 leading-relaxed">
+              Choose Customer to book transparent repairs, or Technician to list services and set
+              your own custom rates.
+            </p>
           </div>
-          <h1 className="font-display text-2xl font-bold text-[#1F2937]">Create a HomeFix Account</h1>
-          <p className="mt-1 text-sm text-gray-600">
-            Choose whether you want to book home repairs or offer services as a technician.
-          </p>
+
+          <ul className="mt-8 space-y-3 text-xs text-emerald-100/90">
+            <li className="flex items-start gap-2.5">
+              <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+              <span>Customers: instant booking &amp; status updates</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+              <span>Technicians: manage services &amp; availability</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+              <span>Protected accounts with verified records</span>
+            </li>
+          </ul>
         </div>
 
-        {pendingConfirm ? (
-          <div className="rounded-xl border border-green-200 bg-[#F0FDF4] p-6 text-center space-y-3">
-            <CheckCircle2 className="h-10 w-10 text-[#15803D] mx-auto" />
-            <h2 className="font-display text-lg font-semibold text-[#1F2937]">
-              Confirm Your Email Address
-            </h2>
-            <p className="text-sm text-gray-600">
-              We sent a verification link to <span className="font-semibold">{email}</span>. Click
-              the link in your inbox, then sign in.
+        {/* Form Panel */}
+        <div className="lg:col-span-8 p-8 sm:p-10">
+          <div className="mb-6">
+            <div className="h-10 w-10 rounded-xl bg-[#F0FDF4] text-[#15803D] flex items-center justify-center mb-3">
+              <UserPlus className="h-5 w-5" />
+            </div>
+            <h1 className="font-display text-2xl font-bold text-[#111827]">
+              Create a HomeFix Account
+            </h1>
+            <p className="mt-1 text-sm text-[#4B5563]">
+              Choose whether you want to book home repairs or offer services as a technician.
             </p>
-            <Link
-              to="/login"
-              className="inline-block px-5 py-2.5 text-sm font-medium text-white bg-[#15803D] hover:bg-[#166534] rounded-lg"
-            >
-              Go to Sign In
-            </Link>
           </div>
-        ) : (
-          <>
-            {error && (
-              <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 flex items-start gap-2.5 text-sm text-[#DC2626]">
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>{error}</span>
-              </div>
-            )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Role Selector */}
-              <div>
-                <span className="block text-xs font-medium text-[#1F2937] mb-1.5">
-                  Account Type *
-                </span>
-                <div className="grid grid-cols-2 gap-2 p-1 bg-[#F3F4F6] rounded-lg border border-gray-200">
-                  <button
-                    type="button"
-                    onClick={() => setRole('customer')}
-                    className={`py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
-                      role === 'customer'
-                        ? 'bg-[#15803D] text-white'
-                        : 'text-[#1F2937] hover:bg-white'
-                    }`}
-                  >
-                    Customer
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setRole('technician')}
-                    className={`py-2 text-sm font-medium rounded-md transition-colors cursor-pointer ${
-                      role === 'technician'
-                        ? 'bg-[#15803D] text-white'
-                        : 'text-[#1F2937] hover:bg-white'
-                    }`}
-                  >
-                    Technician
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-[#1F2937] mb-1">
-                    Full Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Alex Rivera"
-                    className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-[#1F2937] mb-1">
-                    Phone Number
-                  </label>
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+1 555 010 2030"
-                    className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#1F2937] mb-1">
-                  Email Address *
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-[#1F2937] mb-1">
-                  Address
-                </label>
-                <input
-                  type="text"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  placeholder="City, Street, Unit"
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]"
-                />
-              </div>
-
-              {role === 'technician' && (
-                <div className="space-y-4 pt-2 border-t border-gray-200">
-                  <div>
-                    <label className="block text-xs font-medium text-[#1F2937] mb-1">
-                      Service Area
-                    </label>
-                    <input
-                      type="text"
-                      value={serviceArea}
-                      onChange={(e) => setServiceArea(e.target.value)}
-                      placeholder="e.g., Metro Area / Nationwide"
-                      className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-[#1F2937] mb-1">
-                      Short Professional Bio
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={bio}
-                      onChange={(e) => setBio(e.target.value)}
-                      placeholder="Describe your specialties and repair experience..."
-                      className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]"
-                    />
-                  </div>
+          {pendingConfirm ? (
+            <div className="rounded-2xl border border-emerald-200 bg-[#F0FDF4] p-6 text-center space-y-3">
+              <CheckCircle2 className="h-10 w-10 text-[#15803D] mx-auto" />
+              <h2 className="font-display text-lg font-bold text-[#111827]">
+                Confirm Your Email Address
+              </h2>
+              <p className="text-sm text-[#4B5563]">
+                We sent a verification link to <span className="font-semibold">{email}</span>. Click
+                the link in your inbox, then sign in.
+              </p>
+              <Link
+                to="/login"
+                className="inline-block px-5 py-2.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl"
+              >
+                Go to Sign In
+              </Link>
+            </div>
+          ) : (
+            <>
+              {error && (
+                <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3.5 flex items-start gap-2.5 text-sm text-[#DC2626]">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>{error}</span>
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#1F2937] mb-1">
-                    Password *
+                  <span className="block text-xs font-semibold text-[#374151] mb-1.5">
+                    Account Type *
+                  </span>
+                  <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#F3F4F6] rounded-xl border border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => setRole('customer')}
+                      className={`py-2 text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
+                        role === 'customer'
+                          ? 'bg-[#15803D] text-white shadow-xs'
+                          : 'text-[#374151] hover:bg-white'
+                      }`}
+                    >
+                      Customer
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRole('technician')}
+                      className={`py-2 text-sm font-semibold rounded-lg transition-colors cursor-pointer ${
+                        role === 'technician'
+                          ? 'bg-[#15803D] text-white shadow-xs'
+                          : 'text-[#374151] hover:bg-white'
+                      }`}
+                    >
+                      Technician
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#374151] mb-1">
+                      Full Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Alex Rivera"
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#374151] mb-1">
+                      Phone Number
+                    </label>
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+1 555 010 2030"
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#374151] mb-1">
+                    Email Address *
                   </label>
                   <input
-                    type="password"
+                    type="email"
                     required
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="At least 6 characters"
-                    className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
                   />
                 </div>
+
                 <div>
-                  <label className="block text-xs font-medium text-[#1F2937] mb-1">
-                    Confirm Password *
-                  </label>
+                  <label className="block text-xs font-semibold text-[#374151] mb-1">Address</label>
                   <input
-                    type="password"
-                    required
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter password"
-                    className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]"
+                    type="text"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="City, Street, Unit"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
                   />
                 </div>
-              </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full px-4 py-2.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
-              >
-                {loading ? 'Creating Account...' : 'Create Account'}
-              </button>
-            </form>
+                {role === 'technician' && (
+                  <div className="space-y-4 pt-3 border-t border-slate-200">
+                    <div>
+                      <label className="block text-xs font-semibold text-[#374151] mb-1">
+                        Service Area
+                      </label>
+                      <input
+                        type="text"
+                        value={serviceArea}
+                        onChange={(e) => setServiceArea(e.target.value)}
+                        placeholder="e.g., Metro Area / Nationwide"
+                        className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#374151] mb-1">
+                        Short Professional Bio
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={bio}
+                        onChange={(e) => setBio(e.target.value)}
+                        placeholder="Describe your specialties and repair experience..."
+                        className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
+                      />
+                    </div>
+                  </div>
+                )}
 
-            <p className="mt-6 text-center text-sm text-gray-600">
-              Already have an account?{' '}
-              <Link to="/login" className="font-semibold text-[#15803D] hover:text-[#166534]">
-                Sign In
-              </Link>
-            </p>
-          </>
-        )}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#374151] mb-1">
+                      Password *
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      minLength={6}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="At least 6 characters"
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#374151] mb-1">
+                      Confirm Password *
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="Re-enter password"
+                      className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full px-4 py-3 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  {loading ? 'Creating Account...' : 'Create Account'}
+                </button>
+              </form>
+
+              <p className="mt-6 text-center text-sm text-[#4B5563]">
+                Already have an account?{' '}
+                <Link to="/login" className="font-semibold text-[#15803D] hover:text-[#166534]">
+                  Sign In
+                </Link>
+              </p>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ HomeFix is a full-stack multi-role web marketplace that connects homeowners with
 
 ## Live Deployment
 
-* **Production URL (Vercel):** `https://<your-homefix-app>.vercel.app` *(Update after Vercel deployment)*
+* **Production URL (Vercel):** `https://homefix-5oe9.vercel.app`
 * **Repository:** `https://github.com/zhiemjaylamonon5-max/homefix`
 
 ---

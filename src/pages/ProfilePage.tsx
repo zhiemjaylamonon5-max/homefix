@@ -3,6 +3,7 @@ import { User, AlertCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { WorkspaceShell } from '../components/WorkspaceShell';
 
 export function ProfilePage() {
   const { user, profile, technician, profileError, refreshProfile } = useAuth();
@@ -119,23 +120,26 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div className="rounded-xl border border-gray-200 bg-white p-6 sm:p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="h-11 w-11 rounded-lg bg-[#F0FDF4] text-[#15803D] flex items-center justify-center">
+    <WorkspaceShell
+      roleLabel="Account Settings"
+      title="Account Profile"
+      subtitle={`${profile?.email || user?.email || ''} · Role: ${effectiveRole}`}
+    >
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 max-w-3xl">
+        <div className="flex items-center gap-3 pb-5 mb-6 border-b border-slate-100">
+          <div className="h-10 w-10 rounded-xl bg-[#F0FDF4] text-[#15803D] flex items-center justify-center shrink-0">
             <User className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="font-display text-2xl font-bold text-[#1F2937]">Account Profile</h1>
-            <p className="text-xs text-gray-500">
-              {profile?.email || user?.email} · Role:{' '}
-              <span className="capitalize font-medium">{effectiveRole}</span>
+            <h2 className="font-display text-lg font-bold text-[#111827]">Personal Information</h2>
+            <p className="text-xs text-[#4B5563]">
+              Keep your contact details and default address up to date for faster bookings.
             </p>
           </div>
         </div>
 
         {profileError && (
-          <div className="mb-5 rounded-lg border border-red-200 bg-red-50 p-3.5 flex items-start gap-2.5 text-sm text-[#DC2626]">
+          <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-3.5 flex items-start gap-2.5 text-sm text-[#DC2626]">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>Database notice: {profileError}</span>
           </div>
@@ -144,7 +148,7 @@ export function ProfilePage() {
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#1F2937] mb-1">
+              <label className="block text-xs font-semibold text-[#374151] mb-1">
                 Full Name *
               </label>
               <input
@@ -152,53 +156,51 @@ export function ProfilePage() {
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm"
+                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#1F2937] mb-1">
+              <label className="block text-xs font-semibold text-[#374151] mb-1">
                 Phone Number
               </label>
               <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm"
+                className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#1F2937] mb-1">
+            <label className="block text-xs font-semibold text-[#374151] mb-1">
               Default Address
             </label>
             <input
               type="text"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm"
+              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
             />
           </div>
 
           {effectiveRole === 'technician' && (
-            <div className="pt-4 border-t border-gray-200 space-y-4">
-              <h2 className="font-display text-lg font-semibold text-[#1F2937]">
-                Technician Details
-              </h2>
+            <div className="pt-5 mt-5 border-t border-slate-200 space-y-4">
+              <h2 className="font-display text-lg font-bold text-[#111827]">Technician Details</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#1F2937] mb-1">
+                  <label className="block text-xs font-semibold text-[#374151] mb-1">
                     Service Area
                   </label>
                   <input
                     type="text"
                     value={serviceArea}
                     onChange={(e) => setServiceArea(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#1F2937] mb-1">
+                  <label className="block text-xs font-semibold text-[#374151] mb-1">
                     Years of Experience
                   </label>
                   <input
@@ -207,22 +209,22 @@ export function ProfilePage() {
                     max="70"
                     value={yearsExperience}
                     onChange={(e) => setYearsExperience(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm tabular-nums"
+                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm tabular-nums"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#1F2937] mb-1">
+                <label className="block text-xs font-semibold text-[#374151] mb-1">
                   Professional Bio
                 </label>
                 <textarea
                   rows={3}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg text-sm"
+                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
                 />
               </div>
-              <label className="inline-flex items-center gap-2 text-sm text-[#1F2937] cursor-pointer">
+              <label className="inline-flex items-center gap-2.5 text-sm text-[#111827] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isAvailable}
@@ -238,13 +240,13 @@ export function ProfilePage() {
             <button
               type="submit"
               disabled={saving}
-              className="px-6 py-2.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl transition-colors cursor-pointer disabled:opacity-50"
             >
               {saving ? 'Saving Changes...' : 'Save Profile'}
             </button>
           </div>
         </form>
       </div>
-    </div>
+    </WorkspaceShell>
   );
 }
