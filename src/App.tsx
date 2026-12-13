@@ -6,6 +6,7 @@ import { Footer } from './components/Footer';
 import { SetupNotice } from './components/SetupNotice';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
 import { TechnicianDirectoryPage } from './pages/TechnicianDirectoryPage';
@@ -100,6 +101,7 @@ export default function App() {
               </Routes>
             </main>
             <Footer />
+            <OfflineIndicator />
           </div>
         </ToastProvider>
       </AuthProvider>
