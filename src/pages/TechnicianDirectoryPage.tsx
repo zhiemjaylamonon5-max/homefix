@@ -121,17 +121,17 @@ export function TechnicianDirectoryPage() {
   };
 
   return (
-    <div className="bg-[#F8FAFC] min-h-[calc(100vh-4rem)]">
-      <div className="bg-white border-b border-slate-200">
+    <div className="bg-[var(--hf-bg-subtle)] min-h-[calc(100vh-4rem)]">
+      <div className="bg-[var(--hf-card)] border-b border-[var(--hf-border)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#15803D] mb-1.5">
+            <p className="text-xs font-bold uppercase tracking-widest text-[var(--hf-accent-text)] mb-1.5">
               Verified Professionals
             </p>
-            <h1 className="font-display text-3xl font-bold text-[#111827] tracking-tight">
+            <h1 className="font-display text-3xl font-bold text-[var(--hf-text)] tracking-tight">
               Technician Directory
             </h1>
-            <p className="mt-2 text-sm sm:text-base text-[#4B5563]">
+            <p className="mt-2 text-sm sm:text-base text-[var(--hf-text-secondary)]">
               Search and filter technicians by service offered, location, availability, and rating.
             </p>
           </div>
@@ -139,14 +139,14 @@ export function TechnicianDirectoryPage() {
           {/* Filters */}
           <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
             <div className="lg:col-span-5 relative">
-              <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[var(--hf-text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder="Search by technician name, area, or skill..."
                 aria-label="Search technicians"
-                className="w-full pl-10 pr-4 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D] transition-all"
+                className="w-full pl-10 pr-4 py-2.5 bg-[var(--hf-bg-subtle)] border border-[var(--hf-input-border)] rounded-xl text-sm text-[var(--hf-text)] placeholder-[var(--hf-text-muted)] focus:bg-[var(--hf-card)] focus:outline-none focus:ring-2 focus:ring-[var(--hf-accent)]/25 focus:border-[var(--hf-accent)] transition-all"
               />
             </div>
 
@@ -155,7 +155,7 @@ export function TechnicianDirectoryPage() {
                 value={selectedServiceId}
                 onChange={(e) => handleServiceFilterChange(e.target.value)}
                 aria-label="Filter by offered service"
-                className="w-full px-3.5 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
+                className="w-full px-3.5 py-2.5 bg-[var(--hf-bg-subtle)] border border-[var(--hf-input-border)] rounded-xl text-sm text-[var(--hf-text)] focus:bg-[var(--hf-card)] focus:outline-none focus:ring-2 focus:ring-[var(--hf-accent)]/25 focus:border-[var(--hf-accent)]"
               >
                 <option value="all">All Offered Services</option>
                 {services.map((svc) => (
@@ -171,7 +171,7 @@ export function TechnicianDirectoryPage() {
                 value={availabilityFilter}
                 onChange={(e) => setAvailabilityFilter(e.target.value as 'all' | 'available')}
                 aria-label="Filter by availability"
-                className="w-full px-3.5 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
+                className="w-full px-3.5 py-2.5 bg-[var(--hf-bg-subtle)] border border-[var(--hf-input-border)] rounded-xl text-sm text-[var(--hf-text)] focus:bg-[var(--hf-card)] focus:outline-none focus:ring-2 focus:ring-[var(--hf-accent)]/25 focus:border-[var(--hf-accent)]"
               >
                 <option value="all">Any Availability</option>
                 <option value="available">Available Now</option>
@@ -183,7 +183,7 @@ export function TechnicianDirectoryPage() {
                 value={minRating}
                 onChange={(e) => setMinRating(e.target.value)}
                 aria-label="Filter by minimum rating"
-                className="w-full px-3.5 py-2.5 bg-[#F8FAFC] border border-slate-200 rounded-xl text-sm text-[#111827] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
+                className="w-full px-3.5 py-2.5 bg-[var(--hf-bg-subtle)] border border-[var(--hf-input-border)] rounded-xl text-sm text-[var(--hf-text)] focus:bg-[var(--hf-card)] focus:outline-none focus:ring-2 focus:ring-[var(--hf-accent)]/25 focus:border-[var(--hf-accent)]"
               >
                 <option value="0">Any Rating</option>
                 <option value="4">4.0+ Stars</option>
@@ -197,7 +197,7 @@ export function TechnicianDirectoryPage() {
       {/* Results */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {error && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-[#DC2626]">
+          <div className="mb-6 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 p-4 text-sm text-[#DC2626] dark:text-red-300">
             Failed to load technicians: {error}
           </div>
         )}
@@ -207,14 +207,16 @@ export function TechnicianDirectoryPage() {
             {[...Array(6)].map((_, idx) => (
               <div
                 key={idx}
-                className="h-64 rounded-2xl border border-slate-200 bg-white animate-pulse"
+                className="h-64 rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] animate-pulse"
               />
             ))}
           </div>
         ) : technicians.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
-            <p className="text-base font-semibold text-[#111827]">No matching technicians found</p>
-            <p className="mt-1 text-sm text-[#4B5563]">
+          <div className="rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] p-10 text-center">
+            <p className="text-base font-semibold text-[var(--hf-text)]">
+              No matching technicians found
+            </p>
+            <p className="mt-1 text-sm text-[var(--hf-text-secondary)]">
               Try clearing your filters or register a Technician profile to offer services here.
             </p>
           </div>
@@ -231,7 +233,7 @@ export function TechnicianDirectoryPage() {
               return (
                 <div
                   key={tech.id}
-                  className="group rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between hover:border-[#15803D] hover:shadow-md transition-all duration-200"
+                  className="group rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] p-6 flex flex-col justify-between hover:border-[var(--hf-accent)] hover:shadow-md transition-all duration-200"
                 >
                   <div>
                     <div className="flex items-start gap-4">
@@ -242,24 +244,24 @@ export function TechnicianDirectoryPage() {
                         onError={() =>
                           setBrokenAvatars((prev) => ({ ...prev, [tech.id]: true }))
                         }
-                        className="h-16 w-16 rounded-xl object-cover border border-slate-200 shrink-0"
+                        className="h-16 w-16 rounded-xl object-cover border border-[var(--hf-border)] shrink-0"
                       />
                       <div className="min-w-0 flex-1">
-                        <h2 className="font-display text-lg font-bold text-[#111827] truncate group-hover:text-[#15803D] transition-colors">
+                        <h2 className="font-display text-lg font-bold text-[var(--hf-text)] truncate group-hover:text-[var(--hf-accent-text)] transition-colors">
                           {tech.full_name}
                         </h2>
-                        <p className="text-xs text-[#4B5563] flex items-center gap-1 mt-0.5">
-                          <MapPin className="h-3.5 w-3.5 text-[#15803D] shrink-0" />
+                        <p className="text-xs text-[var(--hf-text-secondary)] flex items-center gap-1 mt-0.5">
+                          <MapPin className="h-3.5 w-3.5 text-[var(--hf-accent-text)] shrink-0" />
                           <span className="truncate">{tech.service_area}</span>
                         </p>
                         <div className="mt-2 flex items-center gap-1.5 text-xs">
                           {tech.is_available ? (
-                            <span className="inline-flex items-center gap-1 text-[#15803D] font-semibold">
+                            <span className="inline-flex items-center gap-1 text-[var(--hf-accent-text)] font-semibold">
                               <CheckCircle2 className="h-3.5 w-3.5" />
                               Available for bookings
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-slate-500 font-medium">
+                            <span className="inline-flex items-center gap-1 text-[var(--hf-text-muted)] font-medium">
                               <Clock className="h-3.5 w-3.5" />
                               Currently unavailable
                             </span>
@@ -268,12 +270,12 @@ export function TechnicianDirectoryPage() {
                       </div>
                     </div>
 
-                    <p className="mt-4 text-sm text-[#4B5563] line-clamp-2 leading-relaxed">
+                    <p className="mt-4 text-sm text-[var(--hf-text-secondary)] line-clamp-2 leading-relaxed">
                       {tech.bio || 'Home repair and maintenance specialist.'}
                     </p>
 
-                    <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[#4B5563] tabular-nums">
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#111827]">
+                    <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-[var(--hf-text-secondary)] tabular-nums">
+                      <span className="inline-flex items-center gap-1 font-semibold text-[var(--hf-text)]">
                         <Star className="h-3.5 w-3.5 fill-[#F59E0B] text-[#F59E0B]" />
                         {Number(tech.average_rating).toFixed(1)}
                       </span>
@@ -286,18 +288,18 @@ export function TechnicianDirectoryPage() {
                     </div>
                   </div>
 
-                  <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                  <div className="mt-6 pt-4 border-t border-[var(--hf-border-subtle)] flex items-center justify-between gap-3">
                     <div className="tabular-nums">
-                      <span className="block text-[11px] font-medium uppercase tracking-wider text-slate-400">
+                      <span className="block text-[11px] font-medium uppercase tracking-wider text-[var(--hf-text-muted)]">
                         Starting From
                       </span>
-                      <span className="font-display text-base font-bold text-[#111827]">
+                      <span className="font-display text-base font-bold text-[var(--hf-text)]">
                         {tech.starting_price ? formatCurrency(tech.starting_price) : 'Custom quote'}
                       </span>
                     </div>
                     <Link
                       to={`/technicians/${tech.id}`}
-                      className="px-4 py-2 text-xs font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-lg transition-colors whitespace-nowrap"
+                      className="px-4 py-2 text-xs font-semibold text-[var(--hf-accent-ink)] bg-[var(--hf-accent)] hover:bg-[var(--hf-accent-hover)] rounded-lg transition-colors whitespace-nowrap"
                     >
                       View Profile &amp; Book
                     </Link>

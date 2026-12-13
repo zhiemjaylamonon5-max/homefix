@@ -1,16 +1,34 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, Star, ArrowRight, ShieldCheck, MapPin, Wrench } from 'lucide-react';
+import {
+  Search,
+  Star,
+  ArrowRight,
+  ShieldCheck,
+  MapPin,
+  Wrench,
+  Calendar,
+  Clock,
+  ChevronRight,
+} from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { useTheme } from '../context/ThemeContext';
+import { formatLocationLabel } from '../data/worldLocations';
 import type {
   PublicReviewItem,
   ServiceCategory,
   TechnicianDirectoryItem,
 } from '../types/database';
 import { formatCurrency, formatDate, getCategoryIcon } from '../utils/format';
+import {
+  DecemberFestiveControls,
+  DecemberHeroGarland,
+  DecemberHeroSkyStage,
+} from '../components/DecemberHeroFestivities';
 
 export function HomePage() {
   const navigate = useNavigate();
+  const { location, seasonState, setLocationModalOpen } = useTheme();
   const [searchQuery, setSearchQuery] = useState('');
   const [categories, setCategories] = useState<ServiceCategory[]>([]);
   const [technicians, setTechnicians] = useState<TechnicianDirectoryItem[]>([]);
@@ -19,6 +37,10 @@ export function HomePage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [heroImgError, setHeroImgError] = useState(false);
   const [brokenAvatars, setBrokenAvatars] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setHeroImgError(false);
+  }, [seasonState.season]);
 
   useEffect(() => {
     let mounted = true;
@@ -67,21 +89,35 @@ export function HomePage() {
 
   return (
     <div>
-      {/* 1. Asymmetric Split Hero Section */}
-      <section className="bg-[#F0FDF4] border-b border-emerald-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
+      {/* 1. Asymmetric Split Hero Section with Seasonal Photography Banner */}
+      <section
+        className="relative overflow-x-clip bg-[var(--hf-bg-subtle)]/75 border-b border-[var(--hf-border)]"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 18% 20%, var(--hf-glow-1), transparent 52%), radial-gradient(circle at 86% 78%, var(--hf-glow-2), transparent 50%)',
+        }}
+      >
+        <DecemberHeroGarland />
+        <DecemberHeroSkyStage />
+        <div
+          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${
+            seasonState.season === 'christmas'
+              ? 'pt-3 sm:pt-5 pb-12 lg:pb-20'
+              : 'py-12 lg:py-20'
+          }`}
+        >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
             <div className="lg:col-span-7 flex flex-col justify-center">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#166534] mb-4">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--hf-accent-text)] mb-4">
                 HomeFix Marketplace · Your home, our priority
               </p>
               <h1
-                className="font-display font-extrabold text-[#111827] tracking-tight leading-[1.08] [text-wrap:balance]"
+                className="font-display font-extrabold text-[var(--hf-text)] tracking-tight leading-[1.08] [text-wrap:balance]"
                 style={{ fontSize: 'clamp(2.25rem, 4.1vw, 3.5rem)' }}
               >
                 Reliable home repair and maintenance, booked in minutes.
               </h1>
-              <p className="mt-5 text-base sm:text-lg text-[#4B5563] max-w-2xl leading-relaxed">
+              <p className="mt-5 text-base sm:text-lg text-[var(--hf-text-secondary)] max-w-2xl leading-relaxed">
                 Browse transparent repair services, compare experienced technicians, schedule visits
                 around your day, and track every job from request to completion.
               </p>
@@ -89,22 +125,22 @@ export function HomePage() {
               {/* Inline Service Search Bar */}
               <form
                 onSubmit={handleHeroSearch}
-                className="mt-8 bg-white border border-slate-200 rounded-xl p-1.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shadow-sm max-w-2xl focus-within:ring-2 focus-within:ring-[#15803D]/25 focus-within:border-[#15803D] transition-all"
+                className="mt-8 bg-[var(--hf-card)] border border-[var(--hf-border)] rounded-xl p-1.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shadow-sm max-w-2xl focus-within:ring-2 focus-within:ring-[var(--hf-accent)]/25 focus-within:border-[var(--hf-accent)] transition-all"
               >
                 <div className="flex items-center gap-3 flex-1 px-3 py-2">
-                  <Search className="h-5 w-5 text-slate-400 shrink-0" />
+                  <Search className="h-5 w-5 text-[var(--hf-text-muted)] shrink-0" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search plumbing, AC repair, electrical, carpentry..."
                     aria-label="Search home repair services"
-                    className="w-full text-sm text-[#111827] placeholder-slate-400 focus:outline-none bg-transparent"
+                    className="w-full text-sm text-[var(--hf-text)] placeholder-[var(--hf-text-muted)] focus:outline-none bg-transparent"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="px-6 py-3 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="px-6 py-3 text-sm font-semibold text-[var(--hf-accent-ink)] bg-[var(--hf-accent)] hover:bg-[var(--hf-accent-hover)] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Search Services
                 </button>
@@ -113,57 +149,92 @@ export function HomePage() {
               <div className="mt-7 flex flex-wrap items-center gap-6">
                 <Link
                   to="/technicians"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0F291E] hover:bg-[#166534] rounded-lg transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[var(--hf-hero-deep)] hover:bg-[var(--hf-accent)] rounded-lg transition-colors whitespace-nowrap"
                 >
                   Browse Technicians
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
                   to="/register"
-                  className="text-sm font-semibold text-[#15803D] hover:text-[#166534] underline underline-offset-4 whitespace-nowrap"
+                  className="text-sm font-semibold text-[var(--hf-accent-text)] hover:opacity-85 underline underline-offset-4 whitespace-nowrap"
                 >
                   Become a HomeFix Technician
                 </Link>
               </div>
             </div>
 
+            {/* Seasonal Hero Banner */}
             <div className="lg:col-span-5">
-              <div className="relative h-full min-h-[280px] lg:min-h-[420px] rounded-2xl overflow-hidden border border-emerald-200/80 bg-white shadow-sm">
+              <div className="relative h-full min-h-[320px] lg:min-h-[430px] rounded-2xl overflow-hidden border border-[var(--hf-border)] bg-[var(--hf-hero-deep)] shadow-md flex flex-col justify-between">
                 {!heroImgError ? (
-                  <>
-                    <img
-                      src="/src/assets/images/hero_home_repair_1796746403678.jpg"
-                      alt="HomeFix technician performing kitchen plumbing maintenance"
-                      referrerPolicy="no-referrer"
-                      onError={() => setHeroImgError(true)}
-                      className="w-full h-full object-cover"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0F291E]/80 via-[#0F291E]/35 to-transparent"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 p-5 text-white flex items-center justify-between gap-3">
-                      <div>
-                        <p className="font-display text-sm font-bold">
-                          Upfront Rates &amp; Verified Specialists
-                        </p>
-                        <p className="text-xs text-emerald-100 mt-0.5">
-                          Plumbing · Electrical · AC · Carpentry · Painting · Cleaning
-                        </p>
-                      </div>
-                    </div>
-                  </>
+                  <img
+                    src={seasonState.meta.heroImage}
+                    alt={seasonState.meta.heroAlt}
+                    referrerPolicy="no-referrer"
+                    onError={() => setHeroImgError(true)}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-8 bg-gradient-to-br from-[#F0FDF4] to-white text-center">
-                    <Wrench className="h-12 w-12 text-[#15803D] mb-3" />
-                    <p className="font-display font-semibold text-[#111827]">
-                      Skilled Home Repair Specialists
-                    </p>
-                    <p className="text-sm text-[#4B5563] mt-1">
-                      Plumbing · Electrical · AC · Carpentry · Painting · Cleaning
-                    </p>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-8 bg-[var(--hf-hero-deep)] text-white/80">
+                    <Wrench className="h-12 w-12 mb-3 opacity-80" />
                   </div>
                 )}
+
+                {/* High-contrast dark scrims for readable white text across Light & Dark mode */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/55"
+                />
+
+                {/* Top Overlay Bar: Clickable Location + Automatic Season Indicator */}
+                <div className="relative z-10 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setLocationModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/55 hover:bg-black/75 border border-white/25 backdrop-blur-sm text-xs font-semibold text-white transition-colors cursor-pointer max-w-full"
+                    title="Change city or location"
+                  >
+                    <MapPin className="h-3.5 w-3.5 text-white shrink-0" />
+                    <span className="truncate">{formatLocationLabel(location)}</span>
+                    <ChevronRight className="h-3.5 w-3.5 text-white/75 shrink-0" />
+                  </button>
+
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/55 border border-white/25 backdrop-blur-sm text-xs font-semibold text-white whitespace-nowrap"
+                    title="Season is automatically detected from your location and live calendar date"
+                  >
+                    <Calendar className="h-3.5 w-3.5 text-white/90 shrink-0" />
+                    <span>{seasonState.meta.label}</span>
+                    <span className="text-[10px] uppercase tracking-wider text-white/75">Auto</span>
+                  </span>
+                </div>
+
+                {/* Bottom Overlay Content: Live Local Date/Time + Seasonal Copy */}
+                <div className="relative z-10 p-5 sm:p-6 text-white space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/90 tabular-nums">
+                    <span className="inline-flex items-center gap-1.5 font-medium">
+                      <Clock className="h-3.5 w-3.5 text-white/80 shrink-0" />
+                      {seasonState.localDateText} · {seasonState.localTimeText}
+                    </span>
+                    <span aria-hidden="true" className="text-white/50">
+                      ·
+                    </span>
+                    <span className="text-white/80">
+                      {seasonState.hemisphere} Hemisphere · {seasonState.climate}
+                    </span>
+                  </div>
+
+                  <div>
+                    <p className="font-display text-base sm:text-lg font-bold text-white leading-snug">
+                      Upfront Rates &amp; Verified Specialists
+                    </p>
+                    <p className="text-xs sm:text-sm text-white/85 mt-1 leading-relaxed">
+                      {seasonState.meta.tagline}
+                    </p>
+                  </div>
+
+                  <DecemberFestiveControls />
+                </div>
               </div>
             </div>
           </div>
@@ -171,28 +242,28 @@ export function HomePage() {
       </section>
 
       {/* 2. Asymmetric Bento Service Categories */}
-      <section className="py-16 lg:py-20 bg-white">
+      <section className="py-16 lg:py-20 bg-transparent">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {loadError && (
-            <div className="mb-8 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-[#DC2626]">
+            <div className="mb-8 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 p-4 text-sm text-[#DC2626] dark:text-red-300">
               Could not load live catalog data: {loadError}
             </div>
           )}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[#15803D] mb-1.5">
+              <p className="text-xs font-bold uppercase tracking-widest text-[var(--hf-accent-text)] mb-1.5">
                 Service Catalog
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--hf-text)] tracking-tight">
                 Popular Home Repair Services
               </h2>
-              <p className="mt-1.5 text-sm sm:text-base text-[#4B5563]">
+              <p className="mt-1.5 text-sm sm:text-base text-[var(--hf-text-secondary)]">
                 Explore standard maintenance categories backed by our live service catalog.
               </p>
             </div>
             <Link
               to="/services"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#15803D] hover:text-[#166534] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--hf-accent-text)] hover:opacity-85 whitespace-nowrap"
             >
               View all services
               <ArrowRight className="h-4 w-4" />
@@ -206,7 +277,7 @@ export function HomePage() {
                   key={idx}
                   className={`${
                     idx < 2 ? 'md:col-span-6 h-40' : 'md:col-span-3 h-44'
-                  } rounded-2xl border border-slate-200 bg-[#F8FAFC] animate-pulse`}
+                  } rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-bg-subtle)] animate-pulse`}
                 />
               ))}
             </div>
@@ -219,27 +290,27 @@ export function HomePage() {
                   <Link
                     key={cat.id}
                     to={`/services?category=${encodeURIComponent(cat.id)}`}
-                    className={`group rounded-2xl border border-slate-200 bg-white p-6 hover:border-[#15803D] hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 flex ${
+                    className={`group rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] p-6 hover:border-[var(--hf-accent)] hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 flex ${
                       isLead
-                        ? 'md:col-span-6 flex-col sm:flex-row sm:items-center gap-5 bg-gradient-to-br from-white to-[#F0FDF4]/60'
+                        ? 'md:col-span-6 flex-col sm:flex-row sm:items-center gap-5'
                         : 'md:col-span-6 lg:col-span-3 flex-col justify-between'
                     }`}
                   >
                     <div
                       className={`${
                         isLead ? 'h-14 w-14 rounded-xl' : 'h-11 w-11 rounded-xl mb-4'
-                      } bg-[#F0FDF4] border border-emerald-200/70 text-[#15803D] flex items-center justify-center shrink-0 group-hover:bg-[#15803D] group-hover:text-white transition-colors`}
+                      } bg-[var(--hf-accent-soft)] border border-[var(--hf-accent-border)] text-[var(--hf-accent-text)] flex items-center justify-center shrink-0 group-hover:bg-[var(--hf-accent)] group-hover:text-[var(--hf-accent-ink)] transition-colors`}
                     >
                       <Icon className={isLead ? 'h-6 w-6' : 'h-5 w-5'} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-display text-lg font-bold text-[#111827] group-hover:text-[#15803D] transition-colors">
+                      <h3 className="font-display text-lg font-bold text-[var(--hf-text)] group-hover:text-[var(--hf-accent-text)] transition-colors">
                         {cat.name}
                       </h3>
-                      <p className="mt-1.5 text-sm text-[#4B5563] leading-relaxed line-clamp-2">
+                      <p className="mt-1.5 text-sm text-[var(--hf-text-secondary)] leading-relaxed line-clamp-2">
                         {cat.description}
                       </p>
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#15803D]">
+                      <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--hf-accent-text)]">
                         Explore category
                         <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                       </span>
@@ -249,8 +320,8 @@ export function HomePage() {
               })}
             </div>
           ) : (
-            <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-8 text-center">
-              <p className="text-sm text-[#374151] font-medium">
+            <div className="rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-bg-subtle)] p-8 text-center">
+              <p className="text-sm text-[var(--hf-text-secondary)] font-medium">
                 No service categories loaded yet. Connect your Supabase keys or add categories in
                 the Admin Dashboard.
               </p>
@@ -260,23 +331,23 @@ export function HomePage() {
       </section>
 
       {/* 3. Featured Technicians */}
-      <section className="py-16 lg:py-20 bg-[#F8FAFC] border-y border-slate-200">
+      <section className="py-16 lg:py-20 bg-[var(--hf-bg-subtle)]/72 border-y border-[var(--hf-border)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[#15803D] mb-1.5">
+              <p className="text-xs font-bold uppercase tracking-widest text-[var(--hf-accent-text)] mb-1.5">
                 Verified Professionals
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--hf-text)] tracking-tight">
                 Featured Technicians
               </h2>
-              <p className="mt-1.5 text-sm sm:text-base text-[#4B5563]">
+              <p className="mt-1.5 text-sm sm:text-base text-[var(--hf-text-secondary)]">
                 Compare experience, service areas, ratings, and starting rates before you book.
               </p>
             </div>
             <Link
               to="/technicians"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#15803D] hover:text-[#166534] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--hf-accent-text)] hover:opacity-85 whitespace-nowrap"
             >
               Open Technician Directory
               <ArrowRight className="h-4 w-4" />
@@ -288,7 +359,7 @@ export function HomePage() {
               {[...Array(4)].map((_, idx) => (
                 <div
                   key={idx}
-                  className="h-80 rounded-2xl border border-slate-200 bg-white animate-pulse"
+                  className="h-80 rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] animate-pulse"
                 />
               ))}
             </div>
@@ -305,10 +376,10 @@ export function HomePage() {
                 return (
                   <div
                     key={tech.id}
-                    className="group rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col justify-between hover:border-[#15803D] hover:shadow-md transition-all duration-200"
+                    className="group rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] overflow-hidden flex flex-col justify-between hover:border-[var(--hf-accent)] hover:shadow-md transition-all duration-200"
                   >
                     <div>
-                      <div className="aspect-[4/3] bg-slate-100 overflow-hidden border-b border-slate-200">
+                      <div className="aspect-[4/3] bg-[var(--hf-surface-muted)] overflow-hidden border-b border-[var(--hf-border)]">
                         <img
                           src={avatarSrc}
                           alt={tech.full_name}
@@ -320,15 +391,15 @@ export function HomePage() {
                         />
                       </div>
                       <div className="p-5">
-                        <h3 className="font-display text-base font-bold text-[#111827] truncate">
+                        <h3 className="font-display text-base font-bold text-[var(--hf-text)] truncate">
                           {tech.full_name}
                         </h3>
-                        <p className="mt-1 text-xs text-[#4B5563] flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5 text-[#15803D] shrink-0" />
+                        <p className="mt-1 text-xs text-[var(--hf-text-secondary)] flex items-center gap-1">
+                          <MapPin className="h-3.5 w-3.5 text-[var(--hf-accent-text)] shrink-0" />
                           <span className="truncate">{tech.service_area}</span>
                         </p>
-                        <div className="mt-3 flex items-center gap-2 text-xs text-[#4B5563] tabular-nums">
-                          <span className="inline-flex items-center gap-1 font-semibold text-[#111827]">
+                        <div className="mt-3 flex items-center gap-2 text-xs text-[var(--hf-text-secondary)] tabular-nums">
+                          <span className="inline-flex items-center gap-1 font-semibold text-[var(--hf-text)]">
                             <Star className="h-3.5 w-3.5 fill-[#F59E0B] text-[#F59E0B]" />
                             {Number(tech.average_rating).toFixed(1)}
                           </span>
@@ -337,21 +408,21 @@ export function HomePage() {
                           <span aria-hidden="true">·</span>
                           <span>{tech.years_experience} yrs exp</span>
                         </div>
-                        <p className="mt-2.5 text-sm text-[#4B5563] line-clamp-2 leading-relaxed">
+                        <p className="mt-2.5 text-sm text-[var(--hf-text-secondary)] line-clamp-2 leading-relaxed">
                           {tech.bio || 'Home repair and maintenance specialist.'}
                         </p>
                       </div>
                     </div>
 
-                    <div className="px-5 py-3.5 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#111827] tabular-nums">
+                    <div className="px-5 py-3.5 border-t border-[var(--hf-border-subtle)] bg-[var(--hf-bg-subtle)]/70 flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[var(--hf-text)] tabular-nums">
                         {tech.starting_price
                           ? `From ${formatCurrency(tech.starting_price)}`
                           : 'Custom quote'}
                       </span>
                       <Link
                         to={`/technicians/${tech.id}`}
-                        className="px-3.5 py-2 text-xs font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-lg transition-colors whitespace-nowrap"
+                        className="px-3.5 py-2 text-xs font-semibold text-[var(--hf-accent-ink)] bg-[var(--hf-accent)] hover:bg-[var(--hf-accent-hover)] rounded-lg transition-colors whitespace-nowrap"
                       >
                         View Profile
                       </Link>
@@ -361,16 +432,16 @@ export function HomePage() {
               })}
             </div>
           ) : (
-            <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-              <p className="text-base font-semibold text-[#111827]">
+            <div className="rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] p-8 text-center">
+              <p className="text-base font-semibold text-[var(--hf-text)]">
                 No technicians registered in the database yet.
               </p>
-              <p className="mt-1 text-sm text-[#4B5563]">
+              <p className="mt-1 text-sm text-[var(--hf-text-secondary)]">
                 Create a Technician account and add offered services to appear here live.
               </p>
               <Link
                 to="/register"
-                className="mt-4 inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-lg transition-colors"
+                className="mt-4 inline-flex items-center px-4 py-2 text-sm font-semibold text-[var(--hf-accent-ink)] bg-[var(--hf-accent)] hover:bg-[var(--hf-accent-hover)] rounded-lg transition-colors"
               >
                 Register as a Technician
               </Link>
@@ -380,24 +451,24 @@ export function HomePage() {
       </section>
 
       {/* 4. Asymmetric Editorial Process: How HomeFix Works */}
-      <section className="py-16 lg:py-20 bg-white">
+      <section className="py-16 lg:py-20 bg-transparent">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
             <div className="lg:col-span-5 lg:sticky lg:top-24">
-              <p className="text-xs font-bold uppercase tracking-widest text-[#15803D] mb-2">
+              <p className="text-xs font-bold uppercase tracking-widest text-[var(--hf-accent-text)] mb-2">
                 Booking Workflow
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight [text-wrap:balance]">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--hf-text)] tracking-tight [text-wrap:balance]">
                 From repair request to verified completion, in three clear steps.
               </h2>
-              <p className="mt-3 text-sm sm:text-base text-[#4B5563] leading-relaxed">
+              <p className="mt-3 text-sm sm:text-base text-[var(--hf-text-secondary)] leading-relaxed">
                 No guesswork on pricing or scheduling. Pick a technician with upfront service rates,
                 confirm your preferred time, and track progress in your dashboard.
               </p>
               <div className="mt-6">
                 <Link
                   to="/services"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-lg transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-[var(--hf-accent-ink)] bg-[var(--hf-accent)] hover:bg-[var(--hf-accent-hover)] rounded-lg transition-colors"
                 >
                   Explore Service Catalog
                   <ArrowRight className="h-4 w-4" />
@@ -405,7 +476,7 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-7 divide-y divide-slate-200 border-y border-slate-200">
+            <div className="lg:col-span-7 divide-y divide-[var(--hf-border)] border-y border-[var(--hf-border)]">
               {[
                 {
                   num: '01',
@@ -424,12 +495,16 @@ export function HomePage() {
                 },
               ].map((item) => (
                 <div key={item.num} className="py-7 flex items-start gap-6">
-                  <span className="font-mono text-sm font-semibold text-[#15803D] bg-[#F0FDF4] border border-emerald-200/70 rounded-lg px-3 py-1.5 shrink-0 tabular-nums">
+                  <span className="font-mono text-sm font-semibold text-[var(--hf-accent-text)] bg-[var(--hf-accent-soft)] border border-[var(--hf-accent-border)] rounded-lg px-3 py-1.5 shrink-0 tabular-nums">
                     {item.num}
                   </span>
                   <div>
-                    <h3 className="font-display text-lg font-bold text-[#111827]">{item.title}</h3>
-                    <p className="mt-1.5 text-sm text-[#4B5563] leading-relaxed">{item.body}</p>
+                    <h3 className="font-display text-lg font-bold text-[var(--hf-text)]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1.5 text-sm text-[var(--hf-text-secondary)] leading-relaxed">
+                      {item.body}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -439,23 +514,23 @@ export function HomePage() {
       </section>
 
       {/* 5. Customer Testimonials */}
-      <section className="py-16 lg:py-20 bg-[#F0FDF4] border-t border-emerald-100">
+      <section className="py-16 lg:py-20 bg-[var(--hf-bg-subtle)]/72 border-t border-[var(--hf-border)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-[#166534] mb-1.5">
+              <p className="text-xs font-bold uppercase tracking-widest text-[var(--hf-accent-text)] mb-1.5">
                 Verified Feedback
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--hf-text)] tracking-tight">
                 Customer Reviews
               </h2>
-              <p className="mt-1.5 text-sm sm:text-base text-[#4B5563]">
+              <p className="mt-1.5 text-sm sm:text-base text-[var(--hf-text-secondary)]">
                 Real feedback submitted by homeowners after completed appointments.
               </p>
             </div>
             <Link
               to="/reviews"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#15803D] hover:text-[#166534] whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--hf-accent-text)] hover:opacity-85 whitespace-nowrap"
             >
               Read all reviews
               <ArrowRight className="h-4 w-4" />
@@ -467,7 +542,7 @@ export function HomePage() {
               {reviews.map((rev) => (
                 <div
                   key={rev.id}
-                  className="rounded-2xl border border-emerald-200/80 bg-white p-6 flex flex-col justify-between shadow-xs"
+                  className="rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] p-6 flex flex-col justify-between shadow-xs"
                 >
                   <div>
                     <div className="flex items-center gap-1 mb-4">
@@ -475,20 +550,22 @@ export function HomePage() {
                         <Star
                           key={i}
                           className={`h-4 w-4 ${
-                            i < rev.rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-slate-200'
+                            i < rev.rating
+                              ? 'fill-[#F59E0B] text-[#F59E0B]'
+                              : 'text-[var(--hf-border)]'
                           }`}
                         />
                       ))}
-                      <span className="ml-2 text-xs font-semibold text-[#374151] tabular-nums">
+                      <span className="ml-2 text-xs font-semibold text-[var(--hf-text-secondary)] tabular-nums">
                         {rev.rating}.0
                       </span>
                     </div>
-                    <p className="text-sm text-[#111827] leading-relaxed">
+                    <p className="text-sm text-[var(--hf-text)] leading-relaxed">
                       &ldquo;{rev.comment || 'Great service and timely completion.'}&rdquo;
                     </p>
                   </div>
-                  <div className="mt-5 pt-4 border-t border-slate-100 text-xs text-[#4B5563]">
-                    <span className="font-semibold text-[#111827]">{rev.customer_name}</span>
+                  <div className="mt-5 pt-4 border-t border-[var(--hf-border-subtle)] text-xs text-[var(--hf-text-secondary)]">
+                    <span className="font-semibold text-[var(--hf-text)]">{rev.customer_name}</span>
                     <span className="mx-1.5" aria-hidden="true">
                       ·
                     </span>
@@ -502,11 +579,11 @@ export function HomePage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl border border-emerald-200 bg-white p-8 text-center">
-              <p className="text-sm font-semibold text-[#111827]">
+            <div className="rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] p-8 text-center">
+              <p className="text-sm font-semibold text-[var(--hf-text)]">
                 No completed-booking reviews have been posted yet.
               </p>
-              <p className="mt-1 text-xs text-[#4B5563]">
+              <p className="mt-1 text-xs text-[var(--hf-text-secondary)]">
                 Once a customer completes an appointment and submits a review, it appears here
                 automatically.
               </p>
@@ -515,31 +592,31 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 6. Deep Forest Call-to-Action Banner */}
-      <section className="py-16 bg-[#0F291E] text-white">
+      {/* 6. Seasonal Deep Call-to-Action Banner */}
+      <section className="py-16 bg-[var(--hf-hero-deep)] text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 text-emerald-300 text-xs font-semibold uppercase tracking-wider mb-3">
+            <div className="inline-flex items-center gap-2 text-white/80 text-xs font-semibold uppercase tracking-wider mb-3">
               <ShieldCheck className="h-4 w-4" />
               Role-Protected Booking &amp; Payment Tracking
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold [text-wrap:balance] tracking-tight">
               Ready to schedule your next repair or offer your trade skills?
             </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-emerald-100/85">
+            <p className="mt-2.5 text-sm sm:text-base text-white/80">
               Create your free HomeFix account as a Customer or Technician in under a minute.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3.5 shrink-0">
             <Link
               to="/register"
-              className="px-6 py-3 text-sm font-semibold text-[#0F291E] bg-white hover:bg-[#F0FDF4] rounded-lg transition-colors whitespace-nowrap"
+              className="px-6 py-3 text-sm font-semibold text-[var(--hf-hero-deep)] bg-white hover:bg-white/90 rounded-lg transition-colors whitespace-nowrap"
             >
               Get Started Free
             </Link>
             <Link
               to="/services"
-              className="px-6 py-3 text-sm font-semibold text-white border border-emerald-400/50 hover:bg-[#166534] rounded-lg transition-colors whitespace-nowrap"
+              className="px-6 py-3 text-sm font-semibold text-white border border-white/35 hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap"
             >
               Explore Services
             </Link>

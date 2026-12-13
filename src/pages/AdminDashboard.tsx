@@ -317,16 +317,32 @@ export function AdminDashboard() {
       ]}
     >
       {/* Unified KPI Metric Strip + Compact Operational Breakdown */}
-      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
+      <div className="rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] overflow-hidden">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--hf-border)]">
           {[
-            { label: 'Paid Revenue', value: formatCurrency(summary?.total_paid_revenue ?? 0), tone: 'text-[#15803D]' },
-            { label: 'Total Bookings', value: summary?.total_bookings ?? bookings.length, tone: 'text-[#111827]' },
-            { label: 'Total Users', value: summary?.total_users ?? profiles.length, tone: 'text-[#111827]' },
-            { label: 'Active Services', value: summary?.total_active_services ?? services.length, tone: 'text-[#166534]' },
+            {
+              label: 'Paid Revenue',
+              value: formatCurrency(summary?.total_paid_revenue ?? 0),
+              tone: 'text-[var(--hf-accent-text)]',
+            },
+            {
+              label: 'Total Bookings',
+              value: summary?.total_bookings ?? bookings.length,
+              tone: 'text-[var(--hf-text)]',
+            },
+            {
+              label: 'Total Users',
+              value: summary?.total_users ?? profiles.length,
+              tone: 'text-[var(--hf-text)]',
+            },
+            {
+              label: 'Active Services',
+              value: summary?.total_active_services ?? services.length,
+              tone: 'text-[var(--hf-accent-text)]',
+            },
           ].map((kpi) => (
             <div key={kpi.label} className="p-5">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--hf-text-muted)]">
                 {kpi.label}
               </span>
               <p className={`mt-2 font-display text-2xl sm:text-3xl font-bold tabular-nums ${kpi.tone}`}>
@@ -335,24 +351,44 @@ export function AdminDashboard() {
             </div>
           ))}
         </div>
-        <div className="bg-[#F8FAFC] border-t border-slate-200 px-5 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#4B5563] tabular-nums">
+        <div className="bg-[var(--hf-bg-subtle)] border-t border-[var(--hf-border)] px-5 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[var(--hf-text-secondary)] tabular-nums">
           <span>
-            Customers: <strong className="text-[#111827]">{loading ? '—' : summary?.total_customers ?? 0}</strong>
+            Customers:{' '}
+            <strong className="text-[var(--hf-text)]">
+              {loading ? '—' : summary?.total_customers ?? 0}
+            </strong>
           </span>
           <span>
-            Technicians: <strong className="text-[#111827]">{loading ? '—' : summary?.total_technicians ?? 0}</strong>
+            Technicians:{' '}
+            <strong className="text-[var(--hf-text)]">
+              {loading ? '—' : summary?.total_technicians ?? 0}
+            </strong>
           </span>
           <span>
-            Pending Bookings: <strong className="text-[#B45309]">{loading ? '—' : summary?.pending_bookings ?? 0}</strong>
+            Pending Bookings:{' '}
+            <strong className="text-[#B45309] dark:text-amber-300">
+              {loading ? '—' : summary?.pending_bookings ?? 0}
+            </strong>
           </span>
           <span>
-            Active Jobs: <strong className="text-[#15803D]">{loading ? '—' : (summary?.accepted_bookings ?? 0) + (summary?.in_progress_bookings ?? 0)}</strong>
+            Active Jobs:{' '}
+            <strong className="text-[var(--hf-accent-text)]">
+              {loading
+                ? '—'
+                : (summary?.accepted_bookings ?? 0) + (summary?.in_progress_bookings ?? 0)}
+            </strong>
           </span>
           <span>
-            Completed: <strong className="text-[#111827]">{loading ? '—' : summary?.completed_bookings ?? 0}</strong>
+            Completed:{' '}
+            <strong className="text-[var(--hf-text)]">
+              {loading ? '—' : summary?.completed_bookings ?? 0}
+            </strong>
           </span>
           <span>
-            Pending Payments: <strong className="text-[#111827]">{loading ? '—' : summary?.pending_payments_count ?? 0}</strong>
+            Pending Payments:{' '}
+            <strong className="text-[var(--hf-text)]">
+              {loading ? '—' : summary?.pending_payments_count ?? 0}
+            </strong>
           </span>
         </div>
       </div>
@@ -361,9 +397,9 @@ export function AdminDashboard() {
       {tab === 'catalog' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6">
-              <h2 className="font-display text-lg font-bold text-[#111827] flex items-center gap-2">
-                <Plus className="h-5 w-5 text-[#15803D]" />
+            <div className="lg:col-span-5 rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] p-6">
+              <h2 className="font-display text-lg font-bold text-[var(--hf-text)] flex items-center gap-2">
+                <Plus className="h-5 w-5 text-[var(--hf-accent-text)]" />
                 {editingCatId ? 'Edit Service Category' : 'Add Service Category'}
               </h2>
               <form onSubmit={handleSaveCategory} className="mt-4 space-y-3">
@@ -373,19 +409,19 @@ export function AdminDashboard() {
                   value={catName}
                   onChange={(e) => setCatName(e.target.value)}
                   placeholder="Category name (e.g., Appliance Repair)"
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+                  className="w-full px-3.5 py-2.5 bg-[var(--hf-card)] border border-[var(--hf-input-border)] text-[var(--hf-text)] placeholder-[var(--hf-text-muted)] rounded-xl text-sm"
                 />
                 <input
                   type="text"
                   value={catDesc}
                   onChange={(e) => setCatDesc(e.target.value)}
                   placeholder="Short description"
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+                  className="w-full px-3.5 py-2.5 bg-[var(--hf-card)] border border-[var(--hf-input-border)] text-[var(--hf-text)] placeholder-[var(--hf-text-muted)] rounded-xl text-sm"
                 />
                 <select
                   value={catIcon}
                   onChange={(e) => setCatIcon(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white"
+                  className="w-full px-3.5 py-2.5 border border-[var(--hf-input-border)] rounded-xl text-sm bg-[var(--hf-card)] text-[var(--hf-text)]"
                 >
                   <option value="Wrench">Icon: Wrench</option>
                   <option value="Droplets">Icon: Plumbing (Droplets)</option>
@@ -399,7 +435,7 @@ export function AdminDashboard() {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl cursor-pointer"
+                    className="flex-1 px-4 py-2.5 text-sm font-semibold text-[var(--hf-accent-ink)] bg-[var(--hf-accent)] hover:bg-[var(--hf-accent-hover)] rounded-xl cursor-pointer"
                   >
                     {editingCatId ? 'Save Category' : 'Create Category'}
                   </button>
@@ -411,7 +447,7 @@ export function AdminDashboard() {
                         setCatName('');
                         setCatDesc('');
                       }}
-                      className="px-3.5 py-2.5 text-sm bg-[#F3F4F6] rounded-xl cursor-pointer"
+                      className="px-3.5 py-2.5 text-sm text-[var(--hf-text-secondary)] bg-[var(--hf-surface-muted)] rounded-xl cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -420,18 +456,18 @@ export function AdminDashboard() {
               </form>
             </div>
 
-            <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-100">
-                <h2 className="font-display text-lg font-bold text-[#111827]">
+            <div className="lg:col-span-7 rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] overflow-hidden">
+              <div className="px-6 py-4 border-b border-[var(--hf-border-subtle)]">
+                <h2 className="font-display text-lg font-bold text-[var(--hf-text)]">
                   Service Categories ({categories.length})
                 </h2>
               </div>
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-[var(--hf-border-subtle)]">
                 {categories.map((cat) => (
                   <div key={cat.id} className="px-6 py-3.5 flex items-center justify-between gap-3">
                     <div>
-                      <p className="font-semibold text-sm text-[#111827]">{cat.name}</p>
-                      <p className="text-xs text-[#4B5563]">{cat.description}</p>
+                      <p className="font-semibold text-sm text-[var(--hf-text)]">{cat.name}</p>
+                      <p className="text-xs text-[var(--hf-text-secondary)]">{cat.description}</p>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
@@ -442,7 +478,7 @@ export function AdminDashboard() {
                           setCatDesc(cat.description);
                           setCatIcon(cat.icon_name);
                         }}
-                        className="p-1.5 text-[#15803D] bg-[#F0FDF4] hover:bg-emerald-100 rounded-lg cursor-pointer"
+                        className="p-1.5 text-[var(--hf-accent-text)] bg-[var(--hf-accent-soft)] hover:opacity-85 rounded-lg cursor-pointer"
                         aria-label="Edit category"
                       >
                         <Edit3 className="h-4 w-4" />
@@ -452,7 +488,7 @@ export function AdminDashboard() {
                         onClick={() =>
                           setConfirmDelete({ type: 'category', id: cat.id, label: cat.name })
                         }
-                        className="p-1.5 text-[#DC2626] bg-red-50 hover:bg-red-100 rounded-lg cursor-pointer"
+                        className="p-1.5 text-[#DC2626] dark:text-red-300 bg-red-50 dark:bg-red-950/50 hover:opacity-85 rounded-lg cursor-pointer"
                         aria-label="Delete category"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -465,9 +501,9 @@ export function AdminDashboard() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6">
-              <h2 className="font-display text-lg font-bold text-[#111827] flex items-center gap-2">
-                <Plus className="h-5 w-5 text-[#15803D]" />
+            <div className="lg:col-span-5 rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] p-6">
+              <h2 className="font-display text-lg font-bold text-[var(--hf-text)] flex items-center gap-2">
+                <Plus className="h-5 w-5 text-[var(--hf-accent-text)]" />
                 {editingSvcId ? 'Edit Service' : 'Add Service'}
               </h2>
               <form onSubmit={handleSaveService} className="mt-4 space-y-3">
@@ -475,7 +511,7 @@ export function AdminDashboard() {
                   required
                   value={svcCatId}
                   onChange={(e) => setSvcCatId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white"
+                  className="w-full px-3.5 py-2.5 border border-[var(--hf-input-border)] rounded-xl text-sm bg-[var(--hf-card)] text-[var(--hf-text)]"
                 >
                   <option value="">Select category...</option>
                   {categories.map((c) => (
@@ -490,14 +526,14 @@ export function AdminDashboard() {
                   value={svcName}
                   onChange={(e) => setSvcName(e.target.value)}
                   placeholder="Service title"
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+                  className="w-full px-3.5 py-2.5 bg-[var(--hf-card)] border border-[var(--hf-input-border)] text-[var(--hf-text)] placeholder-[var(--hf-text-muted)] rounded-xl text-sm"
                 />
                 <textarea
                   rows={2}
                   value={svcDesc}
                   onChange={(e) => setSvcDesc(e.target.value)}
                   placeholder="Service description"
-                  className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm"
+                  className="w-full px-3.5 py-2.5 bg-[var(--hf-card)] border border-[var(--hf-input-border)] text-[var(--hf-text)] placeholder-[var(--hf-text-muted)] rounded-xl text-sm"
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <input
@@ -508,7 +544,7 @@ export function AdminDashboard() {
                     value={svcPrice}
                     onChange={(e) => setSvcPrice(e.target.value)}
                     placeholder="Base price ($)"
-                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm tabular-nums"
+                    className="w-full px-3.5 py-2.5 bg-[var(--hf-card)] border border-[var(--hf-input-border)] text-[var(--hf-text)] placeholder-[var(--hf-text-muted)] rounded-xl text-sm tabular-nums"
                   />
                   <input
                     type="number"
@@ -517,14 +553,14 @@ export function AdminDashboard() {
                     value={svcDuration}
                     onChange={(e) => setSvcDuration(e.target.value)}
                     placeholder="Duration (mins)"
-                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm tabular-nums"
+                    className="w-full px-3.5 py-2.5 bg-[var(--hf-card)] border border-[var(--hf-input-border)] text-[var(--hf-text)] placeholder-[var(--hf-text-muted)] rounded-xl text-sm tabular-nums"
                   />
                 </div>
                 <div className="flex gap-2">
                   <button
                     type="submit"
                     disabled={busy}
-                    className="flex-1 px-4 py-2.5 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl cursor-pointer"
+                    className="flex-1 px-4 py-2.5 text-sm font-semibold text-[var(--hf-accent-ink)] bg-[var(--hf-accent)] hover:bg-[var(--hf-accent-hover)] rounded-xl cursor-pointer"
                   >
                     {editingSvcId ? 'Save Service' : 'Create Service'}
                   </button>
@@ -538,7 +574,7 @@ export function AdminDashboard() {
                         setSvcDesc('');
                         setSvcPrice('');
                       }}
-                      className="px-3.5 py-2.5 text-sm bg-[#F3F4F6] rounded-xl cursor-pointer"
+                      className="px-3.5 py-2.5 text-sm text-[var(--hf-text-secondary)] bg-[var(--hf-surface-muted)] rounded-xl cursor-pointer"
                     >
                       Cancel
                     </button>
@@ -547,22 +583,26 @@ export function AdminDashboard() {
               </form>
             </div>
 
-            <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white overflow-hidden">
-              <div className="px-6 py-4 border-b border-slate-100">
-                <h2 className="font-display text-lg font-bold text-[#111827]">
+            <div className="lg:col-span-7 rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] overflow-hidden">
+              <div className="px-6 py-4 border-b border-[var(--hf-border-subtle)]">
+                <h2 className="font-display text-lg font-bold text-[var(--hf-text)]">
                   Catalog Services ({services.length})
                 </h2>
               </div>
-              <div className="max-h-[420px] overflow-y-auto divide-y divide-slate-100">
+              <div className="max-h-[420px] overflow-y-auto divide-y divide-[var(--hf-border-subtle)]">
                 {services.map((svc) => (
                   <div key={svc.id} className="px-6 py-3.5 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#166534]">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--hf-accent-text)]">
                         {svc.service_categories?.name}
                       </p>
-                      <p className="font-semibold text-sm text-[#111827] truncate">{svc.name}</p>
-                      <p className="text-xs text-[#4B5563] tabular-nums">
-                        <span className="font-mono font-medium">{formatCurrency(svc.base_price)}</span>{' '}
+                      <p className="font-semibold text-sm text-[var(--hf-text)] truncate">
+                        {svc.name}
+                      </p>
+                      <p className="text-xs text-[var(--hf-text-secondary)] tabular-nums">
+                        <span className="font-mono font-medium">
+                          {formatCurrency(svc.base_price)}
+                        </span>{' '}
                         · {svc.estimated_duration_mins} mins
                       </p>
                     </div>
@@ -577,7 +617,7 @@ export function AdminDashboard() {
                           setSvcPrice(String(svc.base_price));
                           setSvcDuration(String(svc.estimated_duration_mins));
                         }}
-                        className="p-1.5 text-[#15803D] bg-[#F0FDF4] hover:bg-emerald-100 rounded-lg cursor-pointer"
+                        className="p-1.5 text-[var(--hf-accent-text)] bg-[var(--hf-accent-soft)] hover:opacity-85 rounded-lg cursor-pointer"
                         aria-label="Edit service"
                       >
                         <Edit3 className="h-4 w-4" />
@@ -587,7 +627,7 @@ export function AdminDashboard() {
                         onClick={() =>
                           setConfirmDelete({ type: 'service', id: svc.id, label: svc.name })
                         }
-                        className="p-1.5 text-[#DC2626] bg-red-50 hover:bg-red-100 rounded-lg cursor-pointer"
+                        className="p-1.5 text-[#DC2626] dark:text-red-300 bg-red-50 dark:bg-red-950/50 hover:opacity-85 rounded-lg cursor-pointer"
                         aria-label="Delete service"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -603,26 +643,26 @@ export function AdminDashboard() {
 
       {/* Tab 2: Users & Technicians */}
       {tab === 'users' && (
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-          <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-bold text-[#111827]">
+        <div className="rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] overflow-hidden">
+          <div className="p-6 border-b border-[var(--hf-border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-bold text-[var(--hf-text)]">
               User &amp; Technician Accounts
             </h2>
             <div className="flex gap-2.5">
               <div className="relative">
-                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="h-4 w-4 text-[var(--hf-text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
                   placeholder="Search name or email..."
-                  className="pl-9 pr-3 py-2 bg-[#F8FAFC] border border-slate-200 rounded-lg text-sm"
+                  className="pl-9 pr-3 py-2 bg-[var(--hf-bg-subtle)] border border-[var(--hf-input-border)] text-[var(--hf-text)] placeholder-[var(--hf-text-muted)] rounded-lg text-sm"
                 />
               </div>
               <select
                 value={userRoleFilter}
                 onChange={(e) => setUserRoleFilter(e.target.value)}
-                className="px-3 py-2 bg-[#F8FAFC] border border-slate-200 rounded-lg text-sm"
+                className="px-3 py-2 bg-[var(--hf-bg-subtle)] border border-[var(--hf-input-border)] text-[var(--hf-text)] rounded-lg text-sm"
               >
                 <option value="all">All Roles</option>
                 <option value="customer">Customer</option>
@@ -635,7 +675,7 @@ export function AdminDashboard() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="bg-[var(--hf-bg-subtle)] border-b border-[var(--hf-border)] text-[11px] font-bold uppercase tracking-wider text-[var(--hf-text-muted)]">
                   <th className="py-3 pl-6 pr-4">Name</th>
                   <th className="py-3 pr-4">Email</th>
                   <th className="py-3 pr-4">Role</th>
@@ -643,18 +683,22 @@ export function AdminDashboard() {
                   <th className="py-3 pl-2 pr-6 text-right">Account Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[var(--hf-border-subtle)]">
                 {filteredProfiles.map((prof) => {
                   const techRecord = technicians.find((t) => t.id === prof.id);
                   return (
-                    <tr key={prof.id} className="hover:bg-[#F8FAFC]/80">
-                      <td className="py-3 pl-6 pr-4 font-semibold text-[#111827]">{prof.full_name}</td>
-                      <td className="py-3 pr-4 text-xs text-[#4B5563]">{prof.email}</td>
+                    <tr key={prof.id} className="hover:bg-[var(--hf-bg-subtle)]/70">
+                      <td className="py-3 pl-6 pr-4 font-semibold text-[var(--hf-text)]">
+                        {prof.full_name}
+                      </td>
+                      <td className="py-3 pr-4 text-xs text-[var(--hf-text-secondary)]">
+                        {prof.email}
+                      </td>
                       <td className="py-3 pr-4">
                         <select
                           value={prof.role}
                           onChange={(e) => handleRoleChange(prof, e.target.value as UserRole)}
-                          className="px-2 py-1 border border-slate-300 rounded-md text-xs bg-white"
+                          className="px-2 py-1 border border-[var(--hf-input-border)] rounded-md text-xs bg-[var(--hf-card)] text-[var(--hf-text)]"
                         >
                           <option value="customer">customer</option>
                           <option value="technician">technician</option>
@@ -671,14 +715,14 @@ export function AdminDashboard() {
                                 e.target.value as VerificationStatus
                               )
                             }
-                            className="px-2 py-1 border border-slate-300 rounded-md text-xs bg-white"
+                            className="px-2 py-1 border border-[var(--hf-input-border)] rounded-md text-xs bg-[var(--hf-card)] text-[var(--hf-text)]"
                           >
                             <option value="verified">verified</option>
                             <option value="pending">pending</option>
                             <option value="suspended">suspended</option>
                           </select>
                         ) : (
-                          <span className="text-xs text-slate-400">—</span>
+                          <span className="text-xs text-[var(--hf-text-muted)]">—</span>
                         )}
                       </td>
                       <td className="py-3 pl-2 pr-6 text-right">
@@ -687,8 +731,8 @@ export function AdminDashboard() {
                           onClick={() => handleToggleUserActive(prof)}
                           className={`px-3 py-1 text-xs font-semibold rounded-md cursor-pointer ${
                             prof.is_active
-                              ? 'bg-[#DCFCE7] text-[#15803D]'
-                              : 'bg-red-50 text-[#DC2626]'
+                              ? 'bg-[#DCFCE7] text-[#15803D] dark:bg-emerald-900/50 dark:text-emerald-300'
+                              : 'bg-red-50 text-[#DC2626] dark:bg-red-950/50 dark:text-red-300'
                           }`}
                         >
                           {prof.is_active ? 'Active' : 'Disabled'}
@@ -705,22 +749,22 @@ export function AdminDashboard() {
 
       {/* Tab 3: Bookings */}
       {tab === 'bookings' && (
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-          <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 className="font-display text-lg font-bold text-[#111827]">All Bookings</h2>
+        <div className="rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] overflow-hidden">
+          <div className="p-6 border-b border-[var(--hf-border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 className="font-display text-lg font-bold text-[var(--hf-text)]">All Bookings</h2>
             <input
               type="text"
               value={bookingSearch}
               onChange={(e) => setBookingSearch(e.target.value)}
               placeholder="Search customer, technician, status..."
-              className="px-3.5 py-2 bg-[#F8FAFC] border border-slate-200 rounded-lg text-sm"
+              className="px-3.5 py-2 bg-[var(--hf-bg-subtle)] border border-[var(--hf-input-border)] text-[var(--hf-text)] placeholder-[var(--hf-text-muted)] rounded-lg text-sm"
             />
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="bg-[var(--hf-bg-subtle)] border-b border-[var(--hf-border)] text-[11px] font-bold uppercase tracking-wider text-[var(--hf-text-muted)]">
                   <th className="py-3 pl-6 pr-4">Customer</th>
                   <th className="py-3 pr-4">Technician</th>
                   <th className="py-3 pr-4">Scheduled</th>
@@ -729,24 +773,28 @@ export function AdminDashboard() {
                   <th className="py-3 pl-2 pr-6 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[var(--hf-border-subtle)]">
                 {filteredBookings.map((b) => (
-                  <tr key={b.id} className="hover:bg-[#F8FAFC]/80">
-                    <td className="py-3 pl-6 pr-4 font-semibold text-[#111827]">{b.customer_name}</td>
-                    <td className="py-3 pr-4 text-[#4B5563]">{b.technician_name}</td>
-                    <td className="py-3 pr-4 text-xs text-[#4B5563] tabular-nums">
+                  <tr key={b.id} className="hover:bg-[var(--hf-bg-subtle)]/70">
+                    <td className="py-3 pl-6 pr-4 font-semibold text-[var(--hf-text)]">
+                      {b.customer_name}
+                    </td>
+                    <td className="py-3 pr-4 text-[var(--hf-text-secondary)]">
+                      {b.technician_name}
+                    </td>
+                    <td className="py-3 pr-4 text-xs text-[var(--hf-text-secondary)] tabular-nums">
                       {formatDateTime(b.scheduled_at)}
                     </td>
                     <td className="py-3 pr-4">
                       <StatusBadge status={b.status} />
                     </td>
-                    <td className="py-3 pr-4 text-right font-mono text-xs font-semibold tabular-nums">
+                    <td className="py-3 pr-4 text-right font-mono text-xs font-semibold text-[var(--hf-text)] tabular-nums">
                       {formatCurrency(b.total_amount)}
                     </td>
                     <td className="py-3 pl-2 pr-6 text-right">
                       <Link
                         to={`/bookings/${b.id}`}
-                        className="px-3 py-1 text-xs font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-emerald-100 rounded-md"
+                        className="px-3 py-1 text-xs font-semibold text-[var(--hf-accent-text)] bg-[var(--hf-accent-soft)] hover:opacity-85 rounded-md"
                       >
                         Manage
                       </Link>
@@ -761,17 +809,19 @@ export function AdminDashboard() {
 
       {/* Tab 4: Payments */}
       {tab === 'payments' && (
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-          <div className="px-6 py-5 border-b border-slate-100">
-            <h2 className="font-display text-lg font-bold text-[#111827]">Payment Records</h2>
+        <div className="rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] overflow-hidden">
+          <div className="px-6 py-5 border-b border-[var(--hf-border-subtle)]">
+            <h2 className="font-display text-lg font-bold text-[var(--hf-text)]">Payment Records</h2>
           </div>
           {payments.length === 0 ? (
-            <p className="p-6 text-sm text-[#4B5563]">No payment records created yet.</p>
+            <p className="p-6 text-sm text-[var(--hf-text-secondary)]">
+              No payment records created yet.
+            </p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <tr className="bg-[var(--hf-bg-subtle)] border-b border-[var(--hf-border)] text-[11px] font-bold uppercase tracking-wider text-[var(--hf-text-muted)]">
                     <th className="py-3 pl-6 pr-4">Reference</th>
                     <th className="py-3 pr-4">Method</th>
                     <th className="py-3 pr-4">Amount</th>
@@ -780,22 +830,22 @@ export function AdminDashboard() {
                     <th className="py-3 pl-2 pr-6 text-right">Update Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--hf-border-subtle)]">
                   {payments.map((pay) => (
-                    <tr key={pay.id} className="hover:bg-[#F8FAFC]/80">
-                      <td className="py-3 pl-6 pr-4 font-mono text-xs text-[#111827]">
+                    <tr key={pay.id} className="hover:bg-[var(--hf-bg-subtle)]/70">
+                      <td className="py-3 pl-6 pr-4 font-mono text-xs text-[var(--hf-text)]">
                         {pay.transaction_reference || pay.id.slice(0, 8)}
                       </td>
-                      <td className="py-3 pr-4 uppercase text-xs font-semibold text-[#4B5563]">
+                      <td className="py-3 pr-4 uppercase text-xs font-semibold text-[var(--hf-text-secondary)]">
                         {pay.payment_method}
                       </td>
-                      <td className="py-3 pr-4 font-mono text-xs font-semibold tabular-nums">
+                      <td className="py-3 pr-4 font-mono text-xs font-semibold text-[var(--hf-text)] tabular-nums">
                         {formatCurrency(pay.amount)}
                       </td>
                       <td className="py-3 pr-4">
                         <StatusBadge status={pay.payment_status} />
                       </td>
-                      <td className="py-3 pr-4 text-xs text-[#4B5563] tabular-nums">
+                      <td className="py-3 pr-4 text-xs text-[var(--hf-text-secondary)] tabular-nums">
                         {formatDate(pay.paid_at)}
                       </td>
                       <td className="py-3 pl-2 pr-6 text-right">
@@ -807,7 +857,7 @@ export function AdminDashboard() {
                               e.target.value as Payment['payment_status']
                             )
                           }
-                          className="px-2 py-1 border border-slate-300 rounded-md text-xs bg-white"
+                          className="px-2 py-1 border border-[var(--hf-input-border)] rounded-md text-xs bg-[var(--hf-card)] text-[var(--hf-text)]"
                         >
                           <option value="pending">pending</option>
                           <option value="paid">paid</option>
@@ -826,24 +876,28 @@ export function AdminDashboard() {
 
       {/* Tab 5: Activity & Reviews */}
       {tab === 'activity' && (
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-          <div className="px-6 py-5 border-b border-slate-100">
-            <h2 className="font-display text-lg font-bold text-[#111827]">
+        <div className="rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] overflow-hidden">
+          <div className="px-6 py-5 border-b border-[var(--hf-border-subtle)]">
+            <h2 className="font-display text-lg font-bold text-[var(--hf-text)]">
               Platform Reviews &amp; Recent Activity
             </h2>
           </div>
           {reviews.length === 0 ? (
-            <p className="p-6 text-sm text-[#4B5563]">No customer reviews recorded yet.</p>
+            <p className="p-6 text-sm text-[var(--hf-text-secondary)]">
+              No customer reviews recorded yet.
+            </p>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[var(--hf-border-subtle)]">
               {reviews.map((rev) => (
                 <div key={rev.id} className="px-6 py-4 flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-sm font-semibold text-[#111827]">
+                    <p className="text-sm font-semibold text-[var(--hf-text)]">
                       {rev.customer_name} reviewed {rev.technician_name} ({rev.rating}/5)
                     </p>
-                    <p className="text-sm text-[#4B5563] mt-1">{rev.comment}</p>
-                    <p className="text-xs text-slate-400 mt-1">{formatDateTime(rev.created_at)}</p>
+                    <p className="text-sm text-[var(--hf-text-secondary)] mt-1">{rev.comment}</p>
+                    <p className="text-xs text-[var(--hf-text-muted)] mt-1">
+                      {formatDateTime(rev.created_at)}
+                    </p>
                   </div>
                   <button
                     type="button"
@@ -854,7 +908,7 @@ export function AdminDashboard() {
                         label: `review by ${rev.customer_name}`,
                       })
                     }
-                    className="p-1.5 text-[#DC2626] bg-red-50 hover:bg-red-100 rounded-lg cursor-pointer shrink-0"
+                    className="p-1.5 text-[#DC2626] dark:text-red-300 bg-red-50 dark:bg-red-950/50 hover:opacity-85 rounded-lg cursor-pointer shrink-0"
                     aria-label="Delete review"
                   >
                     <Trash2 className="h-4 w-4" />

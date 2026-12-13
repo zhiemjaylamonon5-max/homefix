@@ -205,7 +205,7 @@ export function TechnicianProfilePage() {
   if (loading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="h-56 rounded-2xl bg-[#F3F4F6] animate-pulse" />
+        <div className="h-56 rounded-2xl bg-[var(--hf-surface-muted)] animate-pulse" />
       </div>
     );
   }
@@ -213,13 +213,15 @@ export function TechnicianProfilePage() {
   if (error || !tech) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center">
-        <h1 className="font-display text-2xl font-bold text-[#111827]">Technician Not Found</h1>
-        <p className="mt-2 text-sm text-[#4B5563]">
+        <h1 className="font-display text-2xl font-bold text-[var(--hf-text)]">
+          Technician Not Found
+        </h1>
+        <p className="mt-2 text-sm text-[var(--hf-text-secondary)]">
           {error || 'This technician profile is unavailable or has been removed.'}
         </p>
         <Link
           to="/technicians"
-          className="mt-6 inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#15803D] rounded-lg"
+          className="mt-6 inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[var(--hf-accent-ink)] bg-[var(--hf-accent)] rounded-lg"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Technician Directory
@@ -229,13 +231,13 @@ export function TechnicianProfilePage() {
   }
 
   return (
-    <div className="bg-[#F8FAFC] min-h-[calc(100vh-4rem)]">
+    <div className="bg-[var(--hf-bg-subtle)] min-h-[calc(100vh-4rem)]">
       {/* Technician Profile Header Band */}
-      <div className="bg-white border-b border-slate-200">
+      <div className="bg-[var(--hf-card)] border-b border-[var(--hf-border)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <Link
             to="/technicians"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15803D] hover:text-[#166534] mb-6"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--hf-accent-text)] hover:opacity-85 mb-6"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Technician Directory
@@ -251,44 +253,44 @@ export function TechnicianProfilePage() {
               alt={tech.full_name}
               referrerPolicy="no-referrer"
               onError={() => setAvatarError(true)}
-              className="h-24 w-24 rounded-2xl object-cover border border-slate-200 shrink-0 shadow-xs"
+              className="h-24 w-24 rounded-2xl object-cover border border-[var(--hf-border)] shrink-0 shadow-xs"
             />
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold text-[var(--hf-text)] tracking-tight">
                   {tech.full_name}
                 </h1>
                 {tech.is_available ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#15803D] bg-[#F0FDF4] px-2.5 py-1 rounded-md">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--hf-accent-text)] bg-[var(--hf-accent-soft)] border border-[var(--hf-accent-border)] px-2.5 py-1 rounded-md">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Accepting Bookings
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--hf-text-secondary)] bg-[var(--hf-surface-muted)] px-2.5 py-1 rounded-md">
                     <Clock className="h-3.5 w-3.5" />
                     Currently Unavailable
                   </span>
                 )}
               </div>
 
-              <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs text-[#4B5563] tabular-nums">
-                <span className="inline-flex items-center gap-1 font-semibold text-[#111827]">
+              <div className="mt-2.5 flex flex-wrap items-center gap-3 text-xs text-[var(--hf-text-secondary)] tabular-nums">
+                <span className="inline-flex items-center gap-1 font-semibold text-[var(--hf-text)]">
                   <Star className="h-4 w-4 fill-[#F59E0B] text-[#F59E0B]" />
                   {Number(tech.average_rating).toFixed(1)} ({tech.total_reviews} reviews)
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1">
-                  <Briefcase className="h-3.5 w-3.5 text-[#15803D]" />
+                  <Briefcase className="h-3.5 w-3.5 text-[var(--hf-accent-text)]" />
                   {tech.years_experience} yrs experience
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="inline-flex items-center gap-1">
-                  <MapPin className="h-3.5 w-3.5 text-[#15803D]" />
+                  <MapPin className="h-3.5 w-3.5 text-[var(--hf-accent-text)]" />
                   {tech.service_area}
                 </span>
               </div>
 
-              <p className="mt-3.5 text-sm text-[#4B5563] leading-relaxed max-w-3xl">
+              <p className="mt-3.5 text-sm text-[var(--hf-text-secondary)] leading-relaxed max-w-3xl">
                 {tech.bio || 'HomeFix repair and maintenance specialist.'}
               </p>
             </div>
@@ -301,45 +303,47 @@ export function TechnicianProfilePage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Offered Services & Reviews */}
           <div className="lg:col-span-7 space-y-8">
-            <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-              <div className="px-6 py-5 border-b border-slate-100">
-                <h2 className="font-display text-lg font-bold text-[#111827]">
+            <div className="rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] overflow-hidden">
+              <div className="px-6 py-5 border-b border-[var(--hf-border-subtle)]">
+                <h2 className="font-display text-lg font-bold text-[var(--hf-text)]">
                   Offered Services &amp; Custom Rates
                 </h2>
-                <p className="mt-0.5 text-xs text-[#4B5563]">
+                <p className="mt-0.5 text-xs text-[var(--hf-text-secondary)]">
                   Select one or more services to add them to your appointment ledger.
                 </p>
               </div>
 
               {offeredServices.length === 0 ? (
-                <p className="p-6 text-sm text-[#4B5563]">
+                <p className="p-6 text-sm text-[var(--hf-text-secondary)]">
                   This technician has not listed active services yet.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-[var(--hf-border-subtle)]">
                   {offeredServices.map((item) => {
                     const selected = Boolean(selectedServices[item.service_id]);
                     return (
                       <div
                         key={item.service_id}
                         className={`px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
-                          selected ? 'bg-[#F0FDF4]/70' : 'hover:bg-slate-50/70'
+                          selected
+                            ? 'bg-[var(--hf-accent-soft)]'
+                            : 'hover:bg-[var(--hf-bg-subtle)]/70'
                         }`}
                       >
                         <div className="flex-1">
-                          <p className="text-[11px] font-bold uppercase tracking-wider text-[#166534]">
+                          <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--hf-accent-text)]">
                             {item.services?.service_categories?.name ?? 'Service'}
                           </p>
-                          <h3 className="font-display text-base font-bold text-[#111827] mt-0.5">
+                          <h3 className="font-display text-base font-bold text-[var(--hf-text)] mt-0.5">
                             {item.services?.name}
                           </h3>
-                          <p className="mt-1 text-xs text-[#4B5563] leading-relaxed">
+                          <p className="mt-1 text-xs text-[var(--hf-text-secondary)] leading-relaxed">
                             {item.services?.description}
                           </p>
                         </div>
 
                         <div className="flex items-center gap-4 shrink-0">
-                          <span className="font-display text-base font-bold text-[#111827] tabular-nums">
+                          <span className="font-display text-base font-bold text-[var(--hf-text)] tabular-nums">
                             {formatCurrency(item.custom_price)}
                           </span>
                           <button
@@ -347,8 +351,8 @@ export function TechnicianProfilePage() {
                             onClick={() => toggleService(item.service_id)}
                             className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                               selected
-                                ? 'bg-[#15803D] text-white'
-                                : 'bg-white text-[#15803D] border border-emerald-200 hover:bg-[#F0FDF4]'
+                                ? 'bg-[var(--hf-accent)] text-[var(--hf-accent-ink)]'
+                                : 'bg-[var(--hf-card)] text-[var(--hf-accent-text)] border border-[var(--hf-accent-border)] hover:bg-[var(--hf-accent-soft)]'
                             }`}
                           >
                             {selected && <Check className="h-3.5 w-3.5" />}
@@ -363,37 +367,43 @@ export function TechnicianProfilePage() {
             </div>
 
             {/* Reviews */}
-            <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
-              <div className="px-6 py-5 border-b border-slate-100">
-                <h2 className="font-display text-lg font-bold text-[#111827]">
+            <div className="rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] overflow-hidden">
+              <div className="px-6 py-5 border-b border-[var(--hf-border-subtle)]">
+                <h2 className="font-display text-lg font-bold text-[var(--hf-text)]">
                   Customer Reviews ({reviews.length})
                 </h2>
               </div>
               {reviews.length === 0 ? (
-                <p className="p-6 text-sm text-[#4B5563]">
+                <p className="p-6 text-sm text-[var(--hf-text-secondary)]">
                   No reviews yet. Reviews appear after customers complete an appointment.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-[var(--hf-border-subtle)]">
                   {reviews.map((rev) => (
                     <div key={rev.id} className="px-6 py-4">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-[#111827]">
+                        <span className="text-sm font-semibold text-[var(--hf-text)]">
                           {rev.customer_name}
                         </span>
-                        <span className="text-xs text-slate-500">{formatDate(rev.created_at)}</span>
+                        <span className="text-xs text-[var(--hf-text-muted)]">
+                          {formatDate(rev.created_at)}
+                        </span>
                       </div>
                       <div className="mt-1 flex items-center gap-1">
                         {[...Array(5)].map((_, i) => (
                           <Star
                             key={i}
                             className={`h-3.5 w-3.5 ${
-                              i < rev.rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-slate-200'
+                              i < rev.rating
+                                ? 'fill-[#F59E0B] text-[#F59E0B]'
+                                : 'text-[var(--hf-border)]'
                             }`}
                           />
                         ))}
                       </div>
-                      <p className="mt-2 text-sm text-[#4B5563] leading-relaxed">{rev.comment}</p>
+                      <p className="mt-2 text-sm text-[var(--hf-text-secondary)] leading-relaxed">
+                        {rev.comment}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -403,16 +413,16 @@ export function TechnicianProfilePage() {
 
           {/* Right Column: Sticky Appointment Ledger & Form */}
           <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sticky top-24">
+            <div className="rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] p-6 shadow-sm sticky top-24">
               <div className="flex items-center gap-2.5 mb-1">
-                <div className="h-9 w-9 rounded-lg bg-[#F0FDF4] text-[#15803D] flex items-center justify-center shrink-0">
+                <div className="h-9 w-9 rounded-lg bg-[var(--hf-accent-soft)] text-[var(--hf-accent-text)] flex items-center justify-center shrink-0">
                   <Calendar className="h-4.5 w-4.5" />
                 </div>
                 <div>
-                  <h2 className="font-display text-lg font-bold text-[#111827]">
+                  <h2 className="font-display text-lg font-bold text-[var(--hf-text)]">
                     Book Appointment
                   </h2>
-                  <p className="text-xs text-[#4B5563]">
+                  <p className="text-xs text-[var(--hf-text-secondary)]">
                     Schedule directly with {tech.full_name}
                   </p>
                 </div>
@@ -420,12 +430,12 @@ export function TechnicianProfilePage() {
 
               <form onSubmit={handleBookingSubmit} className="mt-5 space-y-4">
                 {/* Selected Services Ledger */}
-                <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-3.5">
-                  <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                <div className="rounded-xl bg-[var(--hf-bg-subtle)] border border-[var(--hf-border)] p-3.5">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-[var(--hf-text-muted)] mb-2">
                     Selected Services ({Object.keys(selectedServices).length})
                   </span>
                   {Object.keys(selectedServices).length === 0 ? (
-                    <p className="text-xs text-[#4B5563]">
+                    <p className="text-xs text-[var(--hf-text-secondary)]">
                       Click &ldquo;Select&rdquo; on any offered service on the left to add it here.
                     </p>
                   ) : (
@@ -436,9 +446,9 @@ export function TechnicianProfilePage() {
                         return (
                           <div
                             key={serviceId}
-                            className="flex items-center justify-between gap-2 text-xs bg-white px-2.5 py-2 rounded-lg border border-slate-200"
+                            className="flex items-center justify-between gap-2 text-xs bg-[var(--hf-card)] px-2.5 py-2 rounded-lg border border-[var(--hf-border)]"
                           >
-                            <span className="font-medium text-[#111827] truncate flex-1">
+                            <span className="font-medium text-[var(--hf-text)] truncate flex-1">
                               {item.services?.name}
                             </span>
                             <div className="flex items-center gap-2 shrink-0">
@@ -449,25 +459,27 @@ export function TechnicianProfilePage() {
                                 value={qty}
                                 onChange={(e) => updateQty(serviceId, Number(e.target.value))}
                                 aria-label="Quantity"
-                                className="w-12 px-1.5 py-1 border border-slate-300 rounded text-center tabular-nums"
+                                className="w-12 px-1.5 py-1 border border-[var(--hf-input-border)] bg-[var(--hf-bg-subtle)] text-[var(--hf-text)] rounded text-center tabular-nums"
                               />
-                              <span className="font-semibold text-[#111827] tabular-nums w-16 text-right">
+                              <span className="font-semibold text-[var(--hf-text)] tabular-nums w-16 text-right">
                                 {formatCurrency(qty * Number(item.custom_price))}
                               </span>
                             </div>
                           </div>
                         );
                       })}
-                      <div className="pt-2.5 border-t border-slate-200 flex items-center justify-between text-sm font-bold text-[#111827] tabular-nums">
+                      <div className="pt-2.5 border-t border-[var(--hf-border)] flex items-center justify-between text-sm font-bold text-[var(--hf-text)] tabular-nums">
                         <span>Estimated Total</span>
-                        <span className="text-[#15803D]">{formatCurrency(estimatedTotal)}</span>
+                        <span className="text-[var(--hf-accent-text)]">
+                          {formatCurrency(estimatedTotal)}
+                        </span>
                       </div>
                     </div>
                   )}
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#374151] mb-1">
+                  <label className="block text-xs font-semibold text-[var(--hf-text-secondary)] mb-1">
                     Service Address *
                   </label>
                   <input
@@ -476,12 +488,12 @@ export function TechnicianProfilePage() {
                     value={serviceAddress}
                     onChange={(e) => setServiceAddress(e.target.value)}
                     placeholder="Street, Barangay / City, House or Unit #"
-                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
+                    className="w-full px-3.5 py-2.5 bg-[var(--hf-card)] border border-[var(--hf-input-border)] text-[var(--hf-text)] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--hf-accent)]/25 focus:border-[var(--hf-accent)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#374151] mb-1">
+                  <label className="block text-xs font-semibold text-[var(--hf-text-secondary)] mb-1">
                     Preferred Date &amp; Time *
                   </label>
                   <input
@@ -490,12 +502,12 @@ export function TechnicianProfilePage() {
                     min={minScheduleValue}
                     value={scheduledAt}
                     onChange={(e) => setScheduledAt(e.target.value)}
-                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
+                    className="w-full px-3.5 py-2.5 bg-[var(--hf-card)] border border-[var(--hf-input-border)] text-[var(--hf-text)] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--hf-accent)]/25 focus:border-[var(--hf-accent)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#374151] mb-1">
+                  <label className="block text-xs font-semibold text-[var(--hf-text-secondary)] mb-1">
                     Problem Description *
                   </label>
                   <textarea
@@ -504,12 +516,12 @@ export function TechnicianProfilePage() {
                     value={problemDescription}
                     onChange={(e) => setProblemDescription(e.target.value)}
                     placeholder="Describe what needs to be repaired or installed..."
-                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
+                    className="w-full px-3.5 py-2.5 bg-[var(--hf-card)] border border-[var(--hf-input-border)] text-[var(--hf-text)] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--hf-accent)]/25 focus:border-[var(--hf-accent)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#374151] mb-1">
+                  <label className="block text-xs font-semibold text-[var(--hf-text-secondary)] mb-1">
                     Additional Notes (Optional)
                   </label>
                   <input
@@ -517,14 +529,14 @@ export function TechnicianProfilePage() {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Gate instructions, parking info, preferred contact..."
-                    className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#15803D]/25 focus:border-[#15803D]"
+                    className="w-full px-3.5 py-2.5 bg-[var(--hf-card)] border border-[var(--hf-input-border)] text-[var(--hf-text)] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[var(--hf-accent)]/25 focus:border-[var(--hf-accent)]"
                   />
                 </div>
 
                 {!user ? (
                   <Link
                     to="/login"
-                    className="block w-full text-center px-4 py-3 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl transition-colors"
+                    className="block w-full text-center px-4 py-3 text-sm font-semibold text-[var(--hf-accent-ink)] bg-[var(--hf-accent)] hover:bg-[var(--hf-accent-hover)] rounded-xl transition-colors"
                   >
                     Sign In to Submit Booking
                   </Link>
@@ -532,7 +544,7 @@ export function TechnicianProfilePage() {
                   <button
                     type="submit"
                     disabled={submitting || !tech.is_available || offeredServices.length === 0}
-                    className="w-full px-4 py-3 text-sm font-semibold text-white bg-[#15803D] hover:bg-[#166534] rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
+                    className="w-full px-4 py-3 text-sm font-semibold text-[var(--hf-accent-ink)] bg-[var(--hf-accent)] hover:bg-[var(--hf-accent-hover)] rounded-xl transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     {submitting
                       ? 'Submitting Booking...'

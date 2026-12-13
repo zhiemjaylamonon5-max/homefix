@@ -27,8 +27,8 @@ export function PWAInstallButton({ compact = false, onActionDone }: PWAInstallBu
         onClick={handleInstall}
         className={
           compact
-            ? 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer'
-            : 'w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 text-sm font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer'
+            ? 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--hf-accent-text)] bg-[var(--hf-accent-soft)] hover:opacity-90 border border-[var(--hf-accent-border)] rounded-lg transition-opacity whitespace-nowrap shrink-0 cursor-pointer'
+            : 'w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 text-sm font-semibold text-[var(--hf-accent-text)] bg-[var(--hf-accent-soft)] hover:opacity-90 border border-[var(--hf-accent-border)] rounded-lg transition-opacity cursor-pointer'
         }
       >
         <Download className="h-4 w-4 shrink-0" />
@@ -45,8 +45,8 @@ export function PWAInstallButton({ compact = false, onActionDone }: PWAInstallBu
           onClick={() => setShowIOSGuide(true)}
           className={
             compact
-              ? 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer'
-              : 'w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 text-sm font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors cursor-pointer'
+              ? 'inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[var(--hf-accent-text)] bg-[var(--hf-accent-soft)] hover:opacity-90 border border-[var(--hf-accent-border)] rounded-lg transition-opacity whitespace-nowrap shrink-0 cursor-pointer'
+              : 'w-full flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 text-sm font-semibold text-[var(--hf-accent-text)] bg-[var(--hf-accent-soft)] hover:opacity-90 border border-[var(--hf-accent-border)] rounded-lg transition-opacity cursor-pointer'
           }
         >
           <Smartphone className="h-4 w-4 shrink-0" />
@@ -55,41 +55,41 @@ export function PWAInstallButton({ compact = false, onActionDone }: PWAInstallBu
 
         {showIOSGuide && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-[2px] p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-[2px] p-4"
             role="dialog"
             aria-modal="true"
             aria-labelledby="ios-install-title"
           >
-            <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div className="w-full max-w-sm rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] p-6 shadow-2xl">
               <div className="flex items-center gap-2.5 mb-3">
-                <div className="h-9 w-9 rounded-xl bg-[#F0FDF4] text-[#15803D] flex items-center justify-center shrink-0">
+                <div className="h-9 w-9 rounded-xl bg-[var(--hf-accent-soft)] text-[var(--hf-accent-text)] flex items-center justify-center shrink-0">
                   <Smartphone className="h-5 w-5" />
                 </div>
-                <h3 id="ios-install-title" className="font-display text-lg font-bold text-[#111827]">
+                <h3 id="ios-install-title" className="font-display text-lg font-bold text-[var(--hf-text)]">
                   Install HomeFix on iPhone
                 </h3>
               </div>
-              <ol className="space-y-2.5 text-sm text-[#4B5563] leading-relaxed">
+              <ol className="space-y-2.5 text-sm text-[var(--hf-text-secondary)] leading-relaxed">
                 <li className="flex items-start gap-2">
-                  <span className="font-mono text-xs font-bold text-[#15803D] mt-0.5">1.</span>
+                  <span className="font-mono text-xs font-bold text-[var(--hf-accent-text)] mt-0.5">1.</span>
                   <span>
                     Tap the{' '}
-                    <span className="inline-flex items-center gap-1 font-semibold text-[#111827]">
-                      Share <Share className="h-3.5 w-3.5 text-[#15803D]" />
+                    <span className="inline-flex items-center gap-1 font-semibold text-[var(--hf-text)]">
+                      Share <Share className="h-3.5 w-3.5 text-[var(--hf-accent-text)]" />
                     </span>{' '}
                     button in your Safari toolbar.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="font-mono text-xs font-bold text-[#15803D] mt-0.5">2.</span>
+                  <span className="font-mono text-xs font-bold text-[var(--hf-accent-text)] mt-0.5">2.</span>
                   <span>
-                    Scroll down and tap <strong className="text-[#111827]">Add to Home Screen</strong>.
+                    Scroll down and tap <strong className="text-[var(--hf-text)]">Add to Home Screen</strong>.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="font-mono text-xs font-bold text-[#15803D] mt-0.5">3.</span>
+                  <span className="font-mono text-xs font-bold text-[var(--hf-accent-text)] mt-0.5">3.</span>
                   <span>
-                    Tap <strong className="text-[#111827]">Add</strong> to launch HomeFix like a native app.
+                    Tap <strong className="text-[var(--hf-text)]">Add</strong> to launch HomeFix like a native app.
                   </span>
                 </li>
               </ol>
@@ -99,7 +99,7 @@ export function PWAInstallButton({ compact = false, onActionDone }: PWAInstallBu
                   setShowIOSGuide(false);
                   onActionDone?.();
                 }}
-                className="mt-5 w-full rounded-xl bg-[#15803D] hover:bg-[#166534] py-2.5 text-sm font-semibold text-white transition-colors cursor-pointer"
+                className="mt-5 w-full rounded-xl bg-[var(--hf-accent)] hover:bg-[var(--hf-accent-hover)] py-2.5 text-sm font-semibold text-[var(--hf-accent-ink)] transition-colors cursor-pointer"
               >
                 Got It
               </button>

@@ -27,25 +27,27 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[2px] px-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-[2px] px-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-2xl">
+      <div className="bg-[var(--hf-card)] rounded-2xl border border-[var(--hf-border)] max-w-md w-full p-6 shadow-2xl">
         <div className="flex items-start gap-3.5">
           <div
             className={`p-2.5 rounded-xl shrink-0 ${
-              danger ? 'bg-red-50 text-[#DC2626]' : 'bg-[#F0FDF4] text-[#15803D]'
+              danger
+                ? 'bg-red-50 text-[#DC2626] dark:bg-red-950/50 dark:text-red-400'
+                : 'bg-[var(--hf-accent-soft)] text-[var(--hf-accent-text)]'
             }`}
           >
             <AlertTriangle className="h-5 w-5" />
           </div>
           <div className="flex-1">
-            <h3 id="confirm-dialog-title" className="font-display text-lg font-bold text-[#111827]">
+            <h3 id="confirm-dialog-title" className="font-display text-lg font-bold text-[var(--hf-text)]">
               {title}
             </h3>
-            <p className="mt-1.5 text-sm text-[#4B5563] leading-relaxed">{message}</p>
+            <p className="mt-1.5 text-sm text-[var(--hf-text-secondary)] leading-relaxed">{message}</p>
           </div>
         </div>
 
@@ -54,7 +56,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-[#374151] bg-[#F3F4F6] hover:bg-slate-200 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+            className="px-4 py-2 text-sm font-medium text-[var(--hf-text-secondary)] bg-[var(--hf-surface-muted)] hover:opacity-90 rounded-lg transition-opacity cursor-pointer disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -65,7 +67,7 @@ export function ConfirmDialog({
             className={`px-4 py-2 text-sm font-semibold text-white rounded-lg transition-colors cursor-pointer disabled:opacity-50 ${
               danger
                 ? 'bg-[#DC2626] hover:bg-red-700'
-                : 'bg-[#15803D] hover:bg-[#166534]'
+                : 'bg-[var(--hf-accent)] hover:bg-[var(--hf-accent-hover)] text-[var(--hf-accent-ink)]'
             }`}
           >
             {loading ? 'Processing...' : confirmLabel}

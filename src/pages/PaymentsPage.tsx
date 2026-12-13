@@ -74,7 +74,7 @@ export function PaymentsPage() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filter payments by status"
-          className="px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white"
+          className="px-3.5 py-2 border border-[var(--hf-input-border)] rounded-xl text-sm bg-[var(--hf-card)] text-[var(--hf-text)]"
         >
           <option value="all">All Payment Statuses</option>
           <option value="paid">Paid</option>
@@ -85,41 +85,41 @@ export function PaymentsPage() {
       }
     >
       {/* Unified KPI Strip */}
-      <div className="rounded-2xl border border-slate-200 bg-white grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 overflow-hidden">
+      <div className="rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[var(--hf-border)] overflow-hidden">
         <div className="p-5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--hf-text-muted)]">
             Total Paid Amount
           </span>
-          <p className="mt-2 font-display text-3xl font-bold text-[#15803D] tabular-nums">
+          <p className="mt-2 font-display text-3xl font-bold text-[var(--hf-accent-text)] tabular-nums">
             {formatCurrency(totalPaid)}
           </p>
         </div>
         <div className="p-5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--hf-text-muted)]">
             Total Payment Records
           </span>
-          <p className="mt-2 font-display text-3xl font-bold text-[#111827] tabular-nums">
+          <p className="mt-2 font-display text-3xl font-bold text-[var(--hf-text)] tabular-nums">
             {payments.length}
           </p>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-[#DC2626]">
+        <div className="rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 p-4 text-sm text-[#DC2626] dark:text-red-300">
           Failed to load payments: {error}
         </div>
       )}
 
-      <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+      <div className="rounded-2xl border border-[var(--hf-border)] bg-[var(--hf-card)] overflow-hidden">
         {loading ? (
           <div className="p-6">
-            <div className="h-40 bg-[#F8FAFC] rounded-xl animate-pulse" />
+            <div className="h-40 bg-[var(--hf-bg-subtle)] rounded-xl animate-pulse" />
           </div>
         ) : filtered.length === 0 ? (
           <div className="py-12 text-center px-6">
-            <CreditCard className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-            <p className="text-sm font-semibold text-[#111827]">No payment records found</p>
-            <p className="mt-1 text-xs text-[#4B5563]">
+            <CreditCard className="h-8 w-8 text-[var(--hf-text-muted)] mx-auto mb-2" />
+            <p className="text-sm font-semibold text-[var(--hf-text)]">No payment records found</p>
+            <p className="mt-1 text-xs text-[var(--hf-text-secondary)]">
               Open any booking in your dashboard to complete or view its payment.
             </p>
           </div>
@@ -127,7 +127,7 @@ export function PaymentsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="bg-[#F8FAFC] border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="bg-[var(--hf-bg-subtle)] border-b border-[var(--hf-border)] text-[11px] font-bold uppercase tracking-wider text-[var(--hf-text-muted)]">
                   <th className="py-3 pl-6 pr-4">Reference</th>
                   <th className="py-3 pr-4">Booking</th>
                   <th className="py-3 pr-4">Method</th>
@@ -137,33 +137,33 @@ export function PaymentsPage() {
                   <th className="py-3 pl-2 pr-6 text-right">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[var(--hf-border-subtle)]">
                 {filtered.map((pay) => {
                   const b = bookingsMap[pay.booking_id];
                   return (
-                    <tr key={pay.id} className="hover:bg-[#F8FAFC]/80">
-                      <td className="py-3.5 pl-6 pr-4 font-mono text-xs text-[#111827]">
+                    <tr key={pay.id} className="hover:bg-[var(--hf-bg-subtle)]/70">
+                      <td className="py-3.5 pl-6 pr-4 font-mono text-xs text-[var(--hf-text)]">
                         {pay.transaction_reference || pay.id.slice(0, 8)}
                       </td>
-                      <td className="py-3.5 pr-4 text-xs font-medium text-[#374151]">
+                      <td className="py-3.5 pr-4 text-xs font-medium text-[var(--hf-text-secondary)]">
                         {b ? `${b.customer_name} → ${b.technician_name}` : pay.booking_id.slice(0, 8)}
                       </td>
-                      <td className="py-3.5 pr-4 uppercase text-xs font-semibold text-[#4B5563]">
+                      <td className="py-3.5 pr-4 uppercase text-xs font-semibold text-[var(--hf-text-secondary)]">
                         {pay.payment_method}
                       </td>
                       <td className="py-3.5 pr-4">
                         <StatusBadge status={pay.payment_status} />
                       </td>
-                      <td className="py-3.5 pr-4 text-xs text-[#4B5563] tabular-nums">
+                      <td className="py-3.5 pr-4 text-xs text-[var(--hf-text-secondary)] tabular-nums">
                         {formatDateTime(pay.paid_at)}
                       </td>
-                      <td className="py-3.5 pr-4 text-right font-mono text-xs font-semibold tabular-nums">
+                      <td className="py-3.5 pr-4 text-right font-mono text-xs font-semibold text-[var(--hf-text)] tabular-nums">
                         {formatCurrency(pay.amount)}
                       </td>
                       <td className="py-3.5 pl-2 pr-6 text-right">
                         <Link
                           to={`/bookings/${pay.booking_id}`}
-                          className="px-3 py-1 text-xs font-semibold text-[#15803D] bg-[#F0FDF4] hover:bg-emerald-100 rounded-md"
+                          className="px-3 py-1 text-xs font-semibold text-[var(--hf-accent-text)] bg-[var(--hf-accent-soft)] hover:opacity-85 rounded-md"
                         >
                           View Booking
                         </Link>

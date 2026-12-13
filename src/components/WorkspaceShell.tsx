@@ -75,18 +75,18 @@ export function WorkspaceShell({
   ];
 
   return (
-    <div className="bg-[#F8FAFC] min-h-[calc(100vh-4rem)]">
+    <div className="bg-[var(--hf-bg-subtle)] min-h-[calc(100vh-4rem)]">
       {/* Top Workspace Header Band */}
-      <div className="bg-white border-b border-slate-200">
+      <div className="bg-[var(--hf-card)] border-b border-[var(--hf-border)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#15803D]">
+            <p className="text-[11px] font-bold uppercase tracking-widest text-[var(--hf-accent-text)]">
               {roleLabel}
             </p>
-            <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
+            <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-[var(--hf-text)] tracking-tight">
               {title}
             </h1>
-            <p className="mt-1 text-sm text-[#4B5563]">{subtitle}</p>
+            <p className="mt-1 text-sm text-[var(--hf-text-secondary)]">{subtitle}</p>
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
         </div>
@@ -99,7 +99,7 @@ export function WorkspaceShell({
           <aside className="hidden lg:block w-56 shrink-0 sticky top-24 space-y-6">
             {sectionItems && sectionItems.length > 0 && (
               <div>
-                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-[var(--hf-text-muted)] mb-2">
                   Workspace
                 </p>
                 <nav className="space-y-1" aria-label="Workspace sections">
@@ -112,8 +112,8 @@ export function WorkspaceShell({
                         onClick={item.onClick}
                         className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer text-left ${
                           item.active
-                            ? 'bg-[#F0FDF4] text-[#15803D] font-semibold'
-                            : 'text-[#4B5563] hover:bg-white hover:text-[#111827]'
+                            ? 'bg-[var(--hf-accent-soft)] text-[var(--hf-accent-text)] font-semibold'
+                            : 'text-[var(--hf-text-secondary)] hover:bg-[var(--hf-card)] hover:text-[var(--hf-text)]'
                         }`}
                       >
                         <Icon className="h-4 w-4 shrink-0" />
@@ -126,7 +126,7 @@ export function WorkspaceShell({
             )}
 
             <div>
-              <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+              <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-[var(--hf-text-muted)] mb-2">
                 Account
               </p>
               <nav className="space-y-1" aria-label="Account navigation">
@@ -138,8 +138,8 @@ export function WorkspaceShell({
                       to={item.to ?? '/dashboard'}
                       className={`flex items-center gap-2.5 px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
                         item.active
-                          ? 'bg-[#F0FDF4] text-[#15803D] font-semibold'
-                          : 'text-[#4B5563] hover:bg-white hover:text-[#111827]'
+                          ? 'bg-[var(--hf-accent-soft)] text-[var(--hf-accent-text)] font-semibold'
+                          : 'text-[var(--hf-text-secondary)] hover:bg-[var(--hf-card)] hover:text-[var(--hf-text)]'
                       }`}
                     >
                       <Icon className="h-4 w-4 shrink-0" />
@@ -152,7 +152,7 @@ export function WorkspaceShell({
 
             {profile?.role === 'customer' && (
               <div>
-                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-[var(--hf-text-muted)] mb-2">
                   Marketplace
                 </p>
                 <nav className="space-y-1" aria-label="Marketplace shortcuts">
@@ -162,7 +162,7 @@ export function WorkspaceShell({
                       <Link
                         key={item.key}
                         to={item.to ?? '/services'}
-                        className="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-[#4B5563] hover:bg-white hover:text-[#111827] rounded-lg transition-colors"
+                        className="flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-[var(--hf-text-secondary)] hover:bg-[var(--hf-card)] hover:text-[var(--hf-text)] rounded-lg transition-colors"
                       >
                         <Icon className="h-4 w-4 shrink-0" />
                         <span className="truncate">{item.label}</span>
@@ -177,7 +177,7 @@ export function WorkspaceShell({
           {/* Mobile Section Strip */}
           {sectionItems && sectionItems.length > 0 && (
             <div className="lg:hidden w-full overflow-x-auto pb-1">
-              <div className="inline-flex items-center gap-1.5 border-b border-slate-200 w-full">
+              <div className="inline-flex items-center gap-1.5 border-b border-[var(--hf-border)] w-full">
                 {sectionItems.map((item) => {
                   const Icon = item.icon;
                   return (
@@ -187,8 +187,8 @@ export function WorkspaceShell({
                       onClick={item.onClick}
                       className={`inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-medium whitespace-nowrap border-b-2 transition-colors cursor-pointer ${
                         item.active
-                          ? 'border-[#15803D] text-[#15803D] font-semibold'
-                          : 'border-transparent text-[#4B5563] hover:text-[#111827]'
+                          ? 'border-[var(--hf-accent)] text-[var(--hf-accent-text)] font-semibold'
+                          : 'border-transparent text-[var(--hf-text-secondary)] hover:text-[var(--hf-text)]'
                       }`}
                     >
                       <Icon className="h-3.5 w-3.5 shrink-0" />

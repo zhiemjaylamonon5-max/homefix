@@ -1,28 +1,283 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
 
-  --color-brand-primary: #15803D;
-  --color-brand-dark: #166534;
-  --color-brand-deep: #0F291E;
-  --color-brand-tint: #F0FDF4;
-  --color-canvas-subtle: #F8FAFC;
-  --color-surface-muted: #F3F4F6;
-  --color-ink-primary: #111827;
-  --color-ink-secondary: #4B5563;
+/* ============================================================================
+   Seasonal & Light/Dark CSS Variable System
+   Strictly automatic season via html[data-season="..."] + Light/Dark via .dark
+   ============================================================================ */
+
+:root,
+html[data-season="christmas"] {
+  --hf-bg: #ffffff;
+  --hf-bg-subtle: #f4f8f5;
+  --hf-card: #ffffff;
+  --hf-surface-muted: #edf3ef;
+  --hf-border: #dce6df;
+  --hf-border-subtle: #eaf1ec;
+  --hf-input-border: #cbd8cf;
+  --hf-text: #102017;
+  --hf-text-secondary: #3b4e42;
+  --hf-text-muted: #5b6e62;
+  --hf-accent: #146c3b;
+  --hf-accent-hover: #0f532d;
+  --hf-accent-ink: #ffffff;
+  --hf-accent-text: #146c3b;
+  --hf-accent-secondary: #b91c1c;
+  --hf-accent-gold: #b45309;
+  --hf-accent-soft: #ecfdf3;
+  --hf-accent-border: #bbf7d0;
+  --hf-hero-deep: #0b2418;
+  --hf-ribbon-gradient: linear-gradient(90deg, #146c3b 0%, #b91c1c 52%, #d97706 100%);
+  --hf-glow-1: rgba(20, 108, 59, 0.12);
+  --hf-glow-2: rgba(185, 28, 28, 0.08);
+}
+
+html.dark[data-season="christmas"] {
+  --hf-bg: #08110c;
+  --hf-bg-subtle: #0e1b14;
+  --hf-card: #12231a;
+  --hf-surface-muted: #192e22;
+  --hf-border: #223c2e;
+  --hf-border-subtle: #1b3024;
+  --hf-input-border: #2f513e;
+  --hf-text: #f2faf5;
+  --hf-text-secondary: #c6d8cd;
+  --hf-text-muted: #94b09f;
+  --hf-accent: #15803d;
+  --hf-accent-hover: #16a34a;
+  --hf-accent-ink: #ffffff;
+  --hf-accent-text: #4ade80;
+  --hf-accent-secondary: #f87171;
+  --hf-accent-gold: #fbbf24;
+  --hf-accent-soft: rgba(34, 197, 94, 0.14);
+  --hf-accent-border: rgba(74, 222, 128, 0.28);
+  --hf-hero-deep: #06130c;
+  --hf-ribbon-gradient: linear-gradient(90deg, #16a34a 0%, #dc2626 52%, #f59e0b 100%);
+  --hf-glow-1: rgba(22, 163, 74, 0.18);
+  --hf-glow-2: rgba(220, 38, 38, 0.14);
+}
+
+html[data-season="spring"] {
+  --hf-bg: #fffcfd;
+  --hf-bg-subtle: #fdf4f7;
+  --hf-card: #ffffff;
+  --hf-surface-muted: #f9eaf0;
+  --hf-border: #f0d9e2;
+  --hf-border-subtle: #f7e6ed;
+  --hf-input-border: #e2c2cf;
+  --hf-text: #23141c;
+  --hf-text-secondary: #543b47;
+  --hf-text-muted: #735664;
+  --hf-accent: #be185d;
+  --hf-accent-hover: #9d174d;
+  --hf-accent-ink: #ffffff;
+  --hf-accent-text: #be185d;
+  --hf-accent-secondary: #15803d;
+  --hf-accent-gold: #db2777;
+  --hf-accent-soft: #fdf2f8;
+  --hf-accent-border: #fbcfe8;
+  --hf-hero-deep: #3b0a22;
+  --hf-ribbon-gradient: linear-gradient(90deg, #be185d 0%, #ec4899 52%, #15803d 100%);
+  --hf-glow-1: rgba(236, 72, 153, 0.12);
+  --hf-glow-2: rgba(21, 128, 61, 0.08);
+}
+
+html.dark[data-season="spring"] {
+  --hf-bg: #130a10;
+  --hf-bg-subtle: #1c1018;
+  --hf-card: #24151f;
+  --hf-surface-muted: #311d2a;
+  --hf-border: #3d2434;
+  --hf-border-subtle: #2f1b28;
+  --hf-input-border: #533247;
+  --hf-text: #fdf2f7;
+  --hf-text-secondary: #e2c6d4;
+  --hf-text-muted: #b893a5;
+  --hf-accent: #be185d;
+  --hf-accent-hover: #db2777;
+  --hf-accent-ink: #ffffff;
+  --hf-accent-text: #f472b6;
+  --hf-accent-secondary: #4ade80;
+  --hf-accent-gold: #f9a8d4;
+  --hf-accent-soft: rgba(244, 114, 182, 0.15);
+  --hf-accent-border: rgba(244, 114, 182, 0.3);
+  --hf-hero-deep: #240b18;
+  --hf-ribbon-gradient: linear-gradient(90deg, #db2777 0%, #f472b6 52%, #22c55e 100%);
+  --hf-glow-1: rgba(236, 72, 153, 0.18);
+  --hf-glow-2: rgba(34, 197, 94, 0.12);
+}
+
+html[data-season="summer"] {
+  --hf-bg: #ffffff;
+  --hf-bg-subtle: #f0f8ff;
+  --hf-card: #ffffff;
+  --hf-surface-muted: #e6f2fc;
+  --hf-border: #d0e4f5;
+  --hf-border-subtle: #e2effa;
+  --hf-input-border: #b6d3ec;
+  --hf-text: #0c1e2e;
+  --hf-text-secondary: #354e63;
+  --hf-text-muted: #557087;
+  --hf-accent: #0369a1;
+  --hf-accent-hover: #075985;
+  --hf-accent-ink: #ffffff;
+  --hf-accent-text: #0369a1;
+  --hf-accent-secondary: #d97706;
+  --hf-accent-gold: #d97706;
+  --hf-accent-soft: #e0f2fe;
+  --hf-accent-border: #bae6fd;
+  --hf-hero-deep: #08273d;
+  --hf-ribbon-gradient: linear-gradient(90deg, #0369a1 0%, #0ea5e9 55%, #f59e0b 100%);
+  --hf-glow-1: rgba(14, 165, 233, 0.13);
+  --hf-glow-2: rgba(245, 158, 11, 0.09);
+}
+
+html.dark[data-season="summer"] {
+  --hf-bg: #07111c;
+  --hf-bg-subtle: #0c1b2a;
+  --hf-card: #112437;
+  --hf-surface-muted: #183047;
+  --hf-border: #1f3d59;
+  --hf-border-subtle: #183047;
+  --hf-input-border: #2b5277;
+  --hf-text: #f0f8ff;
+  --hf-text-secondary: #c2d8ec;
+  --hf-text-muted: #8eb0cf;
+  --hf-accent: #0369a1;
+  --hf-accent-hover: #0284c7;
+  --hf-accent-ink: #ffffff;
+  --hf-accent-text: #38bdf8;
+  --hf-accent-secondary: #fbbf24;
+  --hf-accent-gold: #fbbf24;
+  --hf-accent-soft: rgba(56, 189, 248, 0.15);
+  --hf-accent-border: rgba(56, 189, 248, 0.3);
+  --hf-hero-deep: #061829;
+  --hf-ribbon-gradient: linear-gradient(90deg, #0284c7 0%, #38bdf8 55%, #fbbf24 100%);
+  --hf-glow-1: rgba(56, 189, 248, 0.18);
+  --hf-glow-2: rgba(251, 191, 36, 0.12);
+}
+
+html[data-season="autumn"] {
+  --hf-bg: #fffdf9;
+  --hf-bg-subtle: #fdf5ea;
+  --hf-card: #ffffff;
+  --hf-surface-muted: #f7ead9;
+  --hf-border: #ecd9c2;
+  --hf-border-subtle: #f4e6d5;
+  --hf-input-border: #dcc1a3;
+  --hf-text: #26170e;
+  --hf-text-secondary: #573e2e;
+  --hf-text-muted: #785b49;
+  --hf-accent: #b45309;
+  --hf-accent-hover: #92400e;
+  --hf-accent-ink: #ffffff;
+  --hf-accent-text: #9a3412;
+  --hf-accent-secondary: #9a3412;
+  --hf-accent-gold: #b45309;
+  --hf-accent-soft: #fef3c7;
+  --hf-accent-border: #fde68a;
+  --hf-hero-deep: #33180b;
+  --hf-ribbon-gradient: linear-gradient(90deg, #9a3412 0%, #d97706 55%, #f59e0b 100%);
+  --hf-glow-1: rgba(180, 83, 9, 0.12);
+  --hf-glow-2: rgba(217, 119, 6, 0.09);
+}
+
+html.dark[data-season="autumn"] {
+  --hf-bg: #140d0a;
+  --hf-bg-subtle: #1e1410;
+  --hf-card: #271b15;
+  --hf-surface-muted: #34241c;
+  --hf-border: #443026;
+  --hf-border-subtle: #35241c;
+  --hf-input-border: #5a4033;
+  --hf-text: #fef7ef;
+  --hf-text-secondary: #e2cbb8;
+  --hf-text-muted: #b89882;
+  --hf-accent: #b45309;
+  --hf-accent-hover: #d97706;
+  --hf-accent-ink: #ffffff;
+  --hf-accent-text: #fbbf24;
+  --hf-accent-secondary: #fb923c;
+  --hf-accent-gold: #fbbf24;
+  --hf-accent-soft: rgba(245, 158, 11, 0.15);
+  --hf-accent-border: rgba(251, 191, 36, 0.28);
+  --hf-hero-deep: #21110a;
+  --hf-ribbon-gradient: linear-gradient(90deg, #ea580c 0%, #f59e0b 55%, #fbbf24 100%);
+  --hf-glow-1: rgba(234, 88, 12, 0.18);
+  --hf-glow-2: rgba(245, 158, 11, 0.14);
+}
+
+html[data-season="winter"] {
+  --hf-bg: #fafcff;
+  --hf-bg-subtle: #f1f5f9;
+  --hf-card: #ffffff;
+  --hf-surface-muted: #e2eaf4;
+  --hf-border: #cbd8e8;
+  --hf-border-subtle: #e1e8f2;
+  --hf-input-border: #b4c6dc;
+  --hf-text: #0f172a;
+  --hf-text-secondary: #334155;
+  --hf-text-muted: #64748b;
+  --hf-accent: #1d4ed8;
+  --hf-accent-hover: #1e40af;
+  --hf-accent-ink: #ffffff;
+  --hf-accent-text: #1d4ed8;
+  --hf-accent-secondary: #0284c7;
+  --hf-accent-gold: #0284c7;
+  --hf-accent-soft: #eff6ff;
+  --hf-accent-border: #bfdbfe;
+  --hf-hero-deep: #0b1b3b;
+  --hf-ribbon-gradient: linear-gradient(90deg, #1d4ed8 0%, #0284c7 55%, #38bdf8 100%);
+  --hf-glow-1: rgba(29, 78, 216, 0.11);
+  --hf-glow-2: rgba(56, 189, 248, 0.1);
+}
+
+html.dark[data-season="winter"] {
+  --hf-bg: #070d19;
+  --hf-bg-subtle: #0d1628;
+  --hf-card: #121e34;
+  --hf-surface-muted: #192844;
+  --hf-border: #243759;
+  --hf-border-subtle: #1b2b47;
+  --hf-input-border: #324c78;
+  --hf-text: #f1f5f9;
+  --hf-text-secondary: #cbd5e1;
+  --hf-text-muted: #94a3b8;
+  --hf-accent: #1d4ed8;
+  --hf-accent-hover: #2563eb;
+  --hf-accent-ink: #ffffff;
+  --hf-accent-text: #60a5fa;
+  --hf-accent-secondary: #22d3ee;
+  --hf-accent-gold: #38bdf8;
+  --hf-accent-soft: rgba(59, 130, 246, 0.16);
+  --hf-accent-border: rgba(96, 165, 250, 0.3);
+  --hf-hero-deep: #07122b;
+  --hf-ribbon-gradient: linear-gradient(90deg, #2563eb 0%, #06b6d4 55%, #38bdf8 100%);
+  --hf-glow-1: rgba(37, 99, 235, 0.18);
+  --hf-glow-2: rgba(34, 211, 238, 0.14);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    color: #111827;
-    background-color: #FFFFFF;
+    color: var(--hf-text);
+    background-color: var(--hf-bg);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    color: var(--hf-text);
+    background-color: var(--hf-bg);
+    transition: background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 240ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   h1, h2, h3, h4, .font-display {
@@ -40,6 +295,343 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   GPU-Accelerated Seasonal Ambient Animation Keyframes (transform + opacity)
+   ============================================================================ */
+
+@keyframes hf-sleigh-glide {
+  0% {
+    transform: translate3d(-38vw, 6px, 0) scale(0.92);
+    opacity: 0;
+  }
+  7% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(42vw, -10px, 0) scale(0.98);
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(118vw, 4px, 0) scale(0.92);
+    opacity: 0;
+  }
+}
+
+@keyframes hf-sleigh-bob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-1.2deg);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) rotate(1.2deg);
+  }
+}
+
+@keyframes hf-leg-stride-a {
+  0%, 100% {
+    transform: rotate(-22deg);
+  }
+  50% {
+    transform: rotate(24deg);
+  }
+}
+
+@keyframes hf-leg-stride-b {
+  0%, 100% {
+    transform: rotate(22deg);
+  }
+  50% {
+    transform: rotate(-22deg);
+  }
+}
+
+@keyframes hf-rudolph-pulse {
+  0%, 100% {
+    opacity: 0.78;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes hf-fall-drift {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--hf-particle-opacity, 0.92);
+  }
+  50% {
+    transform: translate3d(var(--hf-sway, 24px), 48vh, 0) rotate(var(--hf-spin-half, 140deg));
+    opacity: var(--hf-particle-opacity, 0.92);
+  }
+  90% {
+    opacity: var(--hf-particle-opacity, 0.92);
+  }
+  100% {
+    transform: translate3d(calc(var(--hf-sway, 24px) * -0.6), 108vh, 0) rotate(var(--hf-spin-end, 280deg));
+    opacity: 0;
+  }
+}
+
+@keyframes hf-twinkle {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes hf-butterfly-glide {
+  0% {
+    transform: translate3d(-15vw, 18vh, 0) rotate(-8deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.96;
+  }
+  35% {
+    transform: translate3d(26vw, 8vh, 0) rotate(6deg);
+  }
+  70% {
+    transform: translate3d(68vw, 22vh, 0) rotate(-10deg);
+  }
+  92% {
+    opacity: 0.96;
+  }
+  100% {
+    transform: translate3d(112vw, 10vh, 0) rotate(5deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hf-wing-flutter {
+  0%, 100% {
+    transform: scaleX(1) scaleY(1);
+  }
+  50% {
+    transform: scaleX(0.32) scaleY(1.06);
+  }
+}
+
+@keyframes hf-gull-soar {
+  0% {
+    transform: translate3d(-18vw, 12vh, 0) scale(0.9);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(44vw, 5vh, 0) scale(1);
+  }
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(114vw, 14vh, 0) scale(0.88);
+    opacity: 0;
+  }
+}
+
+@keyframes hf-gull-flap {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(-0.55);
+  }
+}
+
+@keyframes hf-aurora-wave {
+  0%, 100% {
+    transform: translate3d(-4%, 0, 0) scaleX(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(4%, -8px, 0) scaleX(1.08);
+    opacity: 0.85;
+  }
+}
+
+@keyframes hf-sunbeam-shimmer {
+  0%, 100% {
+    opacity: 0.35;
+    transform: rotate(-18deg) scaleY(0.96);
+  }
+  50% {
+    opacity: 0.65;
+    transform: rotate(-16deg) scaleY(1.04);
+  }
+}
+
+@keyframes hf-bulb-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes hf-bulb-chase {
+  0%, 100% {
+    opacity: 0.28;
+    transform: scale(0.9);
+  }
+  20%, 40% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes hf-sparkle-burst {
+  0% {
+    opacity: 1;
+    transform: translate3d(-50%, -50%, 0) scale(0.35) rotate(0deg);
+  }
+  60% {
+    opacity: 0.95;
+    transform: translate3d(-50%, -58%, 0) scale(1.18) rotate(28deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -74%, 0) scale(1.55) rotate(52deg);
+  }
+}
+
+@keyframes hf-sleigh-express {
+  0% {
+    transform: translate3d(-260px, 14px, 0) scale(0.9);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(44%, -8px, 0) scale(1);
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(100vw + 80px), 8px, 0) scale(0.92);
+    opacity: 0;
+  }
+}
+
+@keyframes hf-gift-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0) scale(0.7) rotate(-8deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(var(--hf-sway, 10px), 18px, 0) scale(1.04) rotate(5deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translate3d(calc(var(--hf-sway, 10px) * -0.7), 64px, 0) scale(1) rotate(-4deg);
+  }
+  100% {
+    opacity: 0.96;
+    transform: translate3d(0, 86px, 0) scale(0.98) rotate(3deg);
+  }
+}
+
+.hf-anim-sleigh-glide {
+  animation: hf-sleigh-glide 24s linear infinite;
+  will-change: transform, opacity;
+}
+.hf-anim-sleigh-express {
+  animation: hf-sleigh-express 9.5s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+.hf-anim-sleigh-bob {
+  animation: hf-sleigh-bob 2.8s ease-in-out infinite;
+  will-change: transform;
+}
+.hf-anim-leg-a {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+  animation: hf-leg-stride-a 0.55s ease-in-out infinite;
+}
+.hf-anim-leg-b {
+  transform-box: fill-box;
+  transform-origin: 50% 10%;
+  animation: hf-leg-stride-b 0.55s ease-in-out infinite;
+}
+.hf-anim-rudolph {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hf-rudolph-pulse 1.1s ease-in-out infinite;
+}
+.hf-anim-fall {
+  animation: hf-fall-drift var(--hf-dur, 14s) linear var(--hf-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+.hf-anim-twinkle {
+  animation: hf-twinkle var(--hf-dur, 3.2s) ease-in-out var(--hf-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+.hf-anim-bulb-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hf-bulb-twinkle var(--hf-dur, 2.2s) ease-in-out var(--hf-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+.hf-anim-bulb-chase {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hf-bulb-chase 1.8s ease-in-out var(--hf-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+.hf-anim-sparkle-burst {
+  animation: hf-sparkle-burst 750ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+.hf-anim-gift-float {
+  animation: hf-gift-float 2.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+.hf-anim-butterfly-glide {
+  animation: hf-butterfly-glide 22s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.hf-anim-wing-flutter {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hf-wing-flutter 0.34s ease-in-out infinite;
+}
+.hf-anim-gull-soar {
+  animation: hf-gull-soar var(--hf-dur, 26s) linear var(--hf-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+.hf-anim-gull-flap {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hf-gull-flap 1.2s ease-in-out infinite;
+}
+.hf-anim-aurora {
+  animation: hf-aurora-wave 12s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.hf-anim-sunbeam {
+  animation: hf-sunbeam-shimmer 7s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {

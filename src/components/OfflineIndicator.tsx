@@ -10,7 +10,7 @@ export function OfflineIndicator() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-[#B45309] shadow-lg"
+      className="fixed bottom-4 left-4 z-50 flex items-center gap-2 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950 px-3.5 py-2 text-xs font-semibold text-[#B45309] dark:text-amber-300 shadow-lg"
     >
       <WifiOff className="h-4 w-4 shrink-0" />
       <span>Offline Mode — Cached views are available.</span>
