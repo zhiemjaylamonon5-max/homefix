@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sparkles, Snowflake, Lightbulb, Send } from 'lucide-react';
 import { useTheme, type FestiveLightMode } from '../context/ThemeContext';
-import { SantaSleighGraphic, triggerFestiveBurstAt } from './SeasonalBackdrop';
+import { triggerFestiveBurstAt } from './SeasonalBackdrop';
 
 interface DroppedGift {
   id: number;
@@ -137,7 +137,7 @@ export function DecemberHeroGarland() {
 }
 
 export function DecemberHeroSkyStage() {
-  const { seasonState, sleighPassId, triggerSleighFlyby, incrementFestiveCheer } = useTheme();
+  const { seasonState, sleighPassId, incrementFestiveCheer } = useTheme();
   const [droppedGifts, setDroppedGifts] = useState<DroppedGift[]>([]);
   const giftSeqRef = useRef(0);
 
@@ -165,15 +165,7 @@ export function DecemberHeroSkyStage() {
     return () => window.clearTimeout(timer);
   }, [seasonState.season, sleighPassId]);
 
-  if (seasonState.season !== 'christmas') return null;
-
-  const handleSleighClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    const rect = e.currentTarget.getBoundingClientRect();
-    triggerFestiveBurstAt(rect.left + rect.width * 0.45, rect.top + rect.height * 0.5);
-    incrementFestiveCheer();
-    triggerSleighFlyby();
-  };
+  if (seasonState.season !== 'christmas' || droppedGifts.length === 0) return null;
 
   const handleGiftPop = (giftId: number, e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -186,27 +178,8 @@ export function DecemberHeroSkyStage() {
   return (
     <div
       aria-hidden="false"
-      className="pointer-events-none relative w-full h-14 sm:h-18 z-20"
+      className="pointer-events-none absolute inset-x-0 top-6 h-28 z-20"
     >
-      {/* Interactive Santa Sleigh in dedicated Hero sky corridor (never overlaps page headings) */}
-      <div
-        key={sleighPassId}
-        className={`${
-          sleighPassId > 1 ? 'hf-anim-sleigh-express' : 'hf-anim-sleigh-glide'
-        } absolute top-0 left-0`}
-      >
-        <button
-          type="button"
-          onClick={handleSleighClick}
-          data-festive-ignore="true"
-          title="Click Santa's sleigh to drop holiday gifts"
-          aria-label="Click Santa's sleigh to trigger a gift drop"
-          className="pointer-events-auto cursor-pointer bg-transparent border-0 p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 rounded-lg transition-transform hover:scale-105 active:scale-95"
-        >
-          <SantaSleighGraphic className="w-[165px] sm:w-[235px] h-auto" />
-        </button>
-      </div>
-
       {/* Poppable Wrapped Gifts Dropped from Santa's Sleigh */}
       {droppedGifts.map((gift) => {
         const boxFill =

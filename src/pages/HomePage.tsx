@@ -99,13 +99,7 @@ export function HomePage() {
       >
         <DecemberHeroGarland />
         <DecemberHeroSkyStage />
-        <div
-          className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${
-            seasonState.season === 'christmas'
-              ? 'pt-3 sm:pt-5 pb-12 lg:pb-20'
-              : 'py-12 lg:py-20'
-          }`}
-        >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
             <div className="lg:col-span-7 flex flex-col justify-center">
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--hf-accent-text)] mb-4">
