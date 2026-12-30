@@ -84,3 +84,39 @@ Supporting documentation in `/docs/`:
    ```bash
    npm run build
    ```
+5. **Run unit and integration tests:**
+   ```bash
+   npm test
+   ```
+
+---
+
+## CI/CD Pipeline (GitHub Actions + Vercel)
+
+### Chosen Tools
+* **CI/CD Platform:** GitHub Actions (`.github/workflows/ci-cd.yml`)
+* **Testing Framework:** Vitest (`tests/bookingCalc.unit.test.ts` and `tests/api.integration.test.ts`)
+* **API Endpoints:** Vercel Serverless Functions (`/api/health` and `/api/quote`)
+* **Deployment Target:** Vercel Production (`https://homefix-5oe9.vercel.app`)
+
+### Step-by-Step Pipeline Walkthrough
+1. **Trigger:** Runs automatically on every `push` to `main` or `feature/*`, on pull requests to `main`, or manually via `workflow_dispatch`.
+2. **Typecheck & Build:** Runs `npm run lint` (`tsc --noEmit`) and `npm run build` (`vite build`).
+3. **Automated Tests:** Runs `npm test` (unit tests for booking quote/status logic + HTTP integration tests against `/api/health` and `/api/quote`). If any test fails, the pipeline stops immediately.
+4. **Build Artifact:** Packages `dist/`, `api/`, `vercel.json`, and `package.json` into `homefix-artifact.zip` and uploads it as a GitHub Actions artifact.
+5. **Deployment Gate (`main` branch only):** Only proceeds to `cd-deploy-and-verify` when `ci-build-and-test` succeeds on `main`.
+6. **Deploy to Vercel:** Deploys the verified build to Vercel production using GitHub Secrets (`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`).
+7. **Post-Deployment Health Check:** Runs `curl` against `https://<deployment-url>/api/health` (with retries) to confirm the live API responds with HTTP `200 OK`.
+
+### How to Manually Trigger the Pipeline
+1. Open the repository on GitHub and click the **Actions** tab.
+2. Select **HomeFix CI/CD Pipeline** on the left sidebar.
+3. Click **Run workflow**, choose the **`main`** branch, and click **Run workflow** to start the build, tests, deployment, and health check.
+
+### Required GitHub Repository Secrets (for CD)
+Go to **Settings -> Secrets and variables -> Actions -> New repository secret** and add:
+* `VERCEL_TOKEN` — Vercel personal access token
+* `VERCEL_ORG_ID` — Your Vercel team/user ID (`.vercel/project.json` -> `orgId`)
+* `VERCEL_PROJECT_ID` — Your Vercel project ID (`.vercel/project.json` -> `projectId`)
+* `VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY` — Public Supabase project values for build
+
