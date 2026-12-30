@@ -1,0 +1,105 @@
+name: HomeFix CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - "feature/*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  ci-build-and-test:
+    name: CI - Build, Test & Package Artifact
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Typecheck (Lint)
+        run: npm run lint
+
+      - name: Build application
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL || 'https://placeholder.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY || 'placeholder-anon-key' }}
+
+      - name: Run Unit & Integration Tests
+        run: npm test
+
+      - name: Package deployable artifact (dist + api)
+        run: |
+          mkdir -p release-bundle
+          cp -r dist release-bundle/dist
+          cp -r api release-bundle/api
+          cp vercel.json package.json release-bundle/
+          zip -r homefix-artifact.zip release-bundle
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: homefix-deploy-artifact
+          path: homefix-artifact.zip
+          retention-days: 7
+
+  cd-deploy-and-verify:
+    name: CD - Deploy to Vercel & Health Check
+    needs: ci-build-and-test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download verified artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: homefix-deploy-artifact
+
+      - name: Deploy to Vercel Production
+        id: vercel_deploy
+        run: |
+          npm install -g vercel
+          RAW_OUT=$(vercel deploy --prod --yes --token="${{ secrets.VERCEL_TOKEN }}")
+          echo "$RAW_OUT"
+          DEPLOY_URL=$(echo "$RAW_OUT" | grep -Eo 'https://[^[:space:]]+' | tail -n 1 || true)
+          echo "url=$DEPLOY_URL" >> "$GITHUB_OUTPUT"
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+      - name: Post-Deployment API Health Check
+        run: |
+          TARGET_URL="${{ steps.vercel_deploy.outputs.url }}"
+          if [ -z "$TARGET_URL" ]; then
+            TARGET_URL="https://homefix-omega.vercel.app"
+          fi
+          echo "Verifying API health at ${TARGET_URL}/api/health"
+          for i in 1 2 3 4 5; do
+            if curl -fsS "${TARGET_URL}/api/health"; then
+              echo ""
+              echo "Health check passed!"
+              exit 0
+            fi
+            echo "Attempt $i failed, retrying in 5s..."
+            sleep 5
+          done
+          exit 1
